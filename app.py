@@ -9,6 +9,7 @@ import psycopg2
 import psycopg2.extras
 from flask import Flask, flash, redirect, render_template, request, url_for, session, g, abort
 from werkzeug.security import generate_password_hash
+from werkzeug.exceptions import HTTPException
 
 app = Flask(__name__, template_folder="frontend")
 app.secret_key = os.environ.get("SECRET_KEY")
@@ -110,6 +111,15 @@ from booking import install
 install(app, db)
 from simulation import install as install_simulation
 install_simulation(app,db)
+
+@app.errorhandler(HTTPException)
+def request_error(error):
+    titles={400:'Neplatná požiadavka',403:'Prístup zamietnutý',404:'Záznam nie je dostupný',409:'Konflikt požiadavky'}
+    message=error.description
+    if error.code==404: message='Požadovaný záznam nie je dostupný.'
+    if error.code==403: message='Táto funkcia je dostupná iba správcovi.'
+    title='Žiadne voľné miesta' if 'Žiadne voľné miesta' in message else titles.get(error.code,'Požiadavka sa nepodarila')
+    return render_template('vysledok.html',title=title,message=message,row=None),error.code
 
 @app.errorhandler(ValueError)
 def invalid_input(error):
