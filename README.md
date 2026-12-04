@@ -30,6 +30,7 @@ Do samostatnej prezentačnej DB, až po migrácii:
 
 ```powershell
 $env:DEMO_PASSWORD = 'ZVOLTE_VLASTNE_NAHODNE_HESLO_12_PLUS'
+$env:ADMIN_PASSWORD = 'INE_NAHODNE_ADMIN_HESLO_12_PLUS'
 .\.venv\Scripts\python.exe manage.py seed
 Remove-Item Env:DEMO_PASSWORD
 ```
@@ -57,13 +58,13 @@ Bez TEST_DATABASE_URL testy odmietnu pokračovať. Testy používajú skutočnú
 
 ## Hosting / Linux
 
-Pozri `DEPLOYMENT.md`: rovnaké requirements, environment DATABASE_URL/SECRET_KEY/PORT, `python manage.py migrate` pred `python serve.py`, HTTPS cez hosting proxy a COOKIE_SECURE=1. `python scripts/release.py` vykoná test → backup/migrate → voliteľný provider deploy argv. Bez nakonfigurovaného deploy výslovne vypíše, že hosting nebol nasadený. GitHub CI je pripravené, ale jeho vzdialený beh ešte nebol spustený.
+Pozri `DEPLOYMENT.md`: rovnaké requirements, environment DATABASE_URL/SECRET_KEY/PORT, `python manage.py migrate` pred `python serve.py`, HTTPS cez hosting proxy a COOKIE_SECURE=1. `python scripts/release.py` vykoná test → backup/migrate → voliteľný provider deploy argv. Bez nakonfigurovaného deploy oznámi, že tento beh nepublikoval novú verziu. GitHub CI skutočne vykonal 59 testov; dôkaz ci_status.json a github_ci.log v evidence/defense.
 
-Docker: `docker compose up --build`; kontajner webu pred WSGI spustením zavolá migrácie. Demo seed je stále explicitný. Docker build/run v tejto relácii NEBOL overený. Existujúci dbdata volume nikdy neodstraňujte cez `down -v`.
+Docker: `docker compose up --build`; kontajner webu pred WSGI spustením zavolá migrácie. Demo seed je stále explicitný. Docker build a WSGI beh boli overené na Railway; lokálny Docker daemon sa nepoužil. Existujúci dbdata volume nikdy neodstraňujte cez `down -v`.
 
 ## Schéma a zachovanie histórie
 
-`migrations/001_w2.sql` je pôvodná schéma, 002–006 sú zmeny W3 vrátane dokončenia pre obhajobu. `schema.sql` je schema-only export zo skutočnej PostgreSQL 17.8 vrátane záznamov verzií migrácií, určený pre prázdnu DB. Na existujúcej DB používajte iba migrate. `schema_a_testovacie_udaje.sql` je historický W2 artefakt, nie aktuálny W3 deploy. Aktuálny diagram je odvodený z metadát DB v `evidence/DATABASE_ERD.mmd`.
+`migrations/001_w2.sql` je pôvodná schéma, 002–006 sú zmeny W3 vrátane dokončenia pre obhajobu. `schema.sql` je schema-only export zo skutočnej Railway PostgreSQL 18.7 vrátane záznamov verzií migrácií, určený pre prázdnu DB. Na existujúcej DB používajte iba migrate. `schema_a_testovacie_udaje.sql` je historický W2 artefakt, nie aktuálny W3 deploy. Aktuálny diagram je odvodený z metadát DB v `evidence/DATABASE_ERD.mmd`.
 
 ## Kredit, tarify a pozadie — dokončenie pre obhajobu
 
@@ -76,3 +77,5 @@ DB `capacity_peak` počíta maximálnu súbežnú záťaž zo všetkých hraníc
 `serve.py` spúšťa jednu lokálnu periodickú slučku (10 s); viac procesov súbeh serializuje cez DB. Tick expiruje holdy, pri začiatku prideľuje, overuje no-show a vyhodnocuje upozornenia. Opakovanie nevytvára ďalšiu refundáciu/no-show/rovnaké upozornenie. Pri neistote vznikne jediná výzva správcovi. **Scheduler nemení fyzický signál.** Oddelený explicitný simulátor iba opakuje správcom zapnutý occupied/free signál; vypnutie spôsobí po 60 s neoverený stav. Pri spustení sú signály vypnuté.
 
 Použite `python launch.py` pre hosting: migrácia so zálohou → voliteľný syntetický seed → WSGI a pozadie. BACKUP_DIR na hostingu smeruje na perzistentný `/backups`. PostgreSQL klient musí podporovať hlavnú verziu servera; Docker obsahuje klienta 18. Pôvodná lokálna DB sa nepoužíva na obhajobu.
+
+Na Railway majú demo a admin rozdielne stabilné heslá v DEMO_PASSWORD / ADMIN_PASSWORD, bez hodnôt v git/ZIP. Lokálny read-only SQL klient pre túto DB: `scripts/show_cloud_database.ps1`; pgAdmin import `pgadmin_servers.json` (heslo načítajte súkromne z Railway, nie zo screenshotu). Aktuálne dôkazy obhajoby sú výhradne v `evidence/defense/`; pôvodné evidence/ a screenshots/ zachovávajú staršie overenia a nesmú nahradiť nové dôkazy.

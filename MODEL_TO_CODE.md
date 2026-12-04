@@ -36,3 +36,5 @@ Typy prvkov ostávajú Application Component → Function → Service → Data O
 `wallet` sa neaktualizuje aplikačným UPDATE: AFTER INSERT trigger denníka uzamkne projekciu, overí referencie a kontroluje nezáporný stav. Ledger je nemenný; UNIQUE chráni UUID, debit platby a refund. Deferred triggery vyžadujú pri úspešnej kreditnej platbe/refundácii príslušný pohyb.
 
 Stavový model a náležitosti chybových vetiev: STATE_MODEL.md. Zvyšné rozdiely sa posudzujú podľa konkrétneho S/UC v FINAL_AUDIT.md; staré obmedzenia kreditu, pevného pásmovania a skorého pridelenia už nie sú aktuálne.
+
+Doplnenie S.16: jobs.tick upozorní správcu cez simulated outbox na každú epizódu neovereného snímača raz, s task_event dedup kľúčom. Automatizovaný dôkaz: test_scheduler_stale_sensor_alert_once_per_episode. scheduler_run.notifications zahŕňa tieto správy aj threshold upozornenia.

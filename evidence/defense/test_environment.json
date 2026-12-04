@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-04T16:29:03.557327+00:00",
+  "tested_application_commit": "36387e3d8a000a7e08c50348eff6fc3f3700ea22",
+  "version": "W3-defense-2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "packages": {
+    "Flask": "3.0.3",
+    "psycopg2-binary": "2.9.9",
+    "tzdata": "2025.2",
+    "waitress": "3.0.2",
+    "playwright": "1.65.3"
+  },
+  "local_postgresql": "17.8, parking_w3_test (isolated)",
+  "cloud_postgresql": "18.7, vvdpark_w3_test (separate from demo DB railway)",
+  "command": "python -m unittest discover -s tests -v",
+  "local_seconds": 106.106,
+  "cloud_seconds": 241.951,
+  "tests_each_run": 59,
+  "failed": 0,
+  "skipped": 0,
+  "exit_code": 0,
+  "github_ci": {
+    "commit": "36387e3d8a000a7e08c50348eff6fc3f3700ea22",
+    "job_id": 145188513730,
+    "id": 47375253178,
+    "name": "W3 verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 4,
+    "jobs_url": "https://api.github.com/repos/Zephear/Parking-aplication/actions/runs/47375253178/jobs",
+    "logs_url": "https://api.github.com/repos/Zephear/Parking-aplication/actions/runs/47375253178/logs",
+    "workflow_id": 441091291
+  },
+  "public_url": "https://vvdpark-w3-production.up.railway.app"
+}

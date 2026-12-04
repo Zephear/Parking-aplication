@@ -1,0 +1,57 @@
+{
+  "unchanged_existing_services": {
+    "9c004a9b-8d30-49d0-895e-9bf4d3de8349": {
+      "name": "Postgres",
+      "deployment": "5454017a-5519-43e1-a47d-4bcbc76ce964",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "repo": null
+      }
+    },
+    "f2eba563-9eab-457f-a2c6-76f9ecaff59c": {
+      "name": "bot_telegram",
+      "deployment": "fdc166a0-868e-454b-9fb9-1113fcb54dc1",
+      "source": {
+        "image": null,
+        "repo": "septembercalla/bot_telegram"
+      }
+    },
+    "73a80cf6-a619-427b-84b9-1e7f6b9d2aab": {
+      "name": "handyman-crm(back)",
+      "deployment": "49a5b77a-4937-4625-8f21-eafac3b1cb33",
+      "source": {
+        "image": null,
+        "repo": "septembercalla/handyman-crm"
+      }
+    },
+    "d2445687-f502-478f-b5f8-8d8894e81c07": {
+      "name": "Postgres-wVEq",
+      "deployment": "8df44ba6-1ba7-461f-89c0-632cb0b28e35",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "repo": null
+      }
+    },
+    "ef92edb1-7162-42f2-9459-f47bf120880a": {
+      "name": "handyman-cmr(front)",
+      "deployment": "fbd707c1-d49d-42cb-91a5-504efea6ac41",
+      "source": {
+        "image": null,
+        "repo": "septembercalla/handyman-crm"
+      }
+    },
+    "4daa97a3-7fba-4977-aa64-ad1073e38a43": {
+      "name": "1bfixer-landing",
+      "deployment": "2b3a6969-8077-4cc7-89a7-77623a4fa338",
+      "source": {
+        "image": null,
+        "repo": "septembercalla/1bfixer-landing"
+      }
+    }
+  },
+  "result": "PASSED",
+  "modified_services_only": [
+    "1cfdcfbb-7864-4763-bd18-93825f714ab7",
+    "c10ce63a-c51f-4a61-862d-3814b17de781"
+  ]
+}

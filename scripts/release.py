@@ -10,4 +10,4 @@ if __name__=='__main__':
         import json
         subprocess.run(json.loads(os.environ['DEPLOY_ARGV_JSON']),check=True)
     else:
-        print('LOCAL GATE PASSED. No deploy configured; public hosting NOT deployed.')
+        print('LOCAL GATE PASSED. This run triggered no deployment; existing hosting is unchanged.')

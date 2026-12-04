@@ -22,3 +22,5 @@ Neoverený/obsadený/nepridelený stav pri no-show nevyvolá prepadnutie; period
 Platba je nemenná uspesna/odmietnuta, metóda simulacia/kredit. Refund je samostatný pending → success/declined. Kredit sa vracia až pri success a iba kreditnej pôvodnej platbe; brána zostáva simulovanou externou refundáciou. Jedna refundácia na platbu, bez automatického opakovaného čiastkového refundovania.
 
 Snímač má samostatný fyzický occupied/free a timestamp; po 60 s neoverené. Prevádzkové aktivne je nezávislé. Životný cyklus rezervácie ani scheduler nezmenia fyzický stav. Explicitne zapnutý simulátor iba opakuje správcom vybraný signál, bez odvodenia z rezervácií.
+
+Porucha snímača vytvorí jeden sensor_fault outbox správcu na epizódu posledného signálu, opakovaný tick správu neduplikuje. Obnovený čerstvý signál obnoví použiteľnosť; prípadná nová porucha po ďalšom signále je nová epizóda.

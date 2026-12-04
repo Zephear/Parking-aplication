@@ -1,26 +1,48 @@
-# Audit dokončenia W3 pre obhajobu
+# Finálny audit obhajobovej W3 verzie — 04.12.2026
 
-Funkčné rozšírenia prešli 58 lokálnymi testami na PostgreSQL 17.8 (77.193 s). Nasadenie a cloudové overenie prebiehajú; táto fáza ich neoznačuje za hotové. Pôvodné požiadavky S.01–S.21 a UC.01–UC.13 ostávajú v REQUIREMENTS_BASELINE.md.
+Verejná URL: https://vvdpark-w3-production.up.railway.app, W3-defense-2. 59/59 testov lokálne, 59/59 v Railway PostgreSQL 18.7 a GitHub CI prešli. Pôvodné ID S.01–S.21 a UC.01–13 ostávajú zachované. Tvrdenie o konkrétnom PASS nenahrádza chýbajúcu externú/produkčnú časť požiadavky.
 
-| Požiadavka | Skutočná implementácia | Stav / dôkaz |
+| Bod pokračovania | Skutočná implementácia a dôkaz | Stav |
 |---|---|---|
-| S.12 kredit | simulované top-up UUID, nemenný credit_movement, triggerom odvodený wallet, atómový debit a refund pôvodného spôsobu | implementované, credit_* testy vrátane súbehu |
-| S.10 tarify | sadzba a editovateľné JSON pásma vo verzii; pokrytie 0–100 bez medzier/prekrytí; nemenné staré verzie | implementované; custom_tariff_bands_snapshot_and_db_validation |
-| S.05/S.07 kapacita a neskoré miesto | capacity_peak vo všetkých podintervaloch vrátane holdov; DB lock/triggery + zachované GiST; miesto od T-60 iba pri prihlásení/priblížení, inak od T | implementované; sweep/race/assignment testy |
-| S.08/S.13 plán | konkrétne demo miesta, floor/map_x/map_y/distance, fyzický stav, pridelenie a oddelený budúci interval | implementované; browser overenie sa dokončuje |
-| S.20 blokované miesto | fyzicky overená alternatíva bez intervalového konfliktu; inak čakanie/plný refund | implementované; alternative/full_refund/unknown_signal testy |
-| S.14/S.16/S.17 pozadie | tick každých 10 s: expirácie, assignment od T, podmienený no-show, upozornenia; review dedup; oddelený explicitný signal simulator | implementované; scheduler_* a explicit_sensor_simulation_only |
-| Railway, migrácie/backup/persistencia | nové služby, SSL/extension overené, pre-migration backup získaný; ďalšie kroky prebiehajú | zatiaľ nie úplne overené |
+| Kredit S.12 | credit.py, nemenný denník, triggerom odvodený wallet, atómový debit a refund pôvodného spôsobu; credit_* a PNG 03/10/24/27 | implementované a overené |
+| Tarify S.10 | editovateľné JSON pásma 0–100 bez medzier/prekrytí v nemennej verzii; DB + server validácia; staré quote/sumy nemení; PNG 06/25 | implementované a overené |
+| Kapacita S.05/07 | capacity_peak vo všetkých podintervaloch vrátane platných holdov, global lock/DB triggery; GiST zostali pre vozidlo/pridelené miesto; sweep/race testy | implementované a overené; produkčné SLA zvlášť |
+| Neskoré miesto S.07 | do pridelenia NULL; najskôr T-60 pri prihlásení/priblížení so súhlasom, inak od T v ticku; physical free/nearest/tie label | implementované a overené; simulovaná poloha, 10 s tick |
+| Plán S.08/13 | konkrétne demo miesta, floor/coordinates/distance, signál a vlastné pridelenie; budúca intervalová dostupnosť oddelene | implementované a overené; PNG 05/11/18/19 |
+| Blokované miesto S.20 | overená bezpečná alternatíva; inak čakanie/plný refund aj pri príchode; PNG 12/15/16/27 | implementované a overené |
+| Periodické hold/no-show/notifications | jobs.tick každých 10 s, review pri neistote, dedup refund/no-show/threshold/fault epizódy; scheduler_* | implementované a overené |
+| Žiadny vymyslený fyzický signál | oddelený explicitný simulator_tick opakuje iba správcom nastavené occupied/free; rezervácia/scheduler signál nemenia; PNG 14/17 | implementované a overené |
+| Baseline/model/stavy/ERD | ID zachované; MODEL_TO_CODE/STATE_MODEL; schema.sql a ERD zo živej DB, 23 tabuliek a 30 FK | aktualizované |
+| Oddelená cloud DB bez resetu lokálnej | nové service ID c10ce63a…; iba syntetické dáta, žiadny import starej lokálnej DB | vykonané |
+| Migrácie/backup/restore/persistencia | 6 verzií, backup_restore/schema_restore/persistence JSON, finančný hash zhodný a session platná | vykonané |
+| SQL klient na obhajobu | pgadmin_servers.json bez hesla; show_cloud_database.ps1; skutočné allowlist SELECT PNG 22–29 | pripravený a skutočne použitý |
+| GitHub remote/commit/push/CI | Zephear/Parking-aplication, codex/w3-defense; raw CI log a ci_status.json | vykonané |
+| Railway cieľ a oddelené služby | používateľ vybral accomplished-vibrancy; nové vvdpark-w3/Postgres-iV_n; project_isolation.json potvrdzuje všetkých 6 pôvodných služieb bez zmeny deployment/source | vykonané |
+| Existujúci tarif/credit | žiadny upgrade ani platený doplnok; iba požadované nové služby/volumes v existujúcom účte; bez automatického zmazania | dodržané |
+| Secrets/WSGI/HTTPS/migrácie/URL | stabilný SECRET_KEY, odlišné admin/demo heslá, Secure cookies, /backups volume, PostgreSQL SSL=True, verejný /healthz | nastavené a overené |
+| Testy/reštart/update cyklus | 59/59 v oboch DB a CI; skutočný DB+web restart; VERSION 1→2/test/push/deploy/URL v update_cycle.json | vykonané |
+| Výstupy | čistý git archive ZIP, URL/commit, raw logy, aktuálna schéma, 30 PNG a W3_CHANGES_FOR_PDF.md | pripravené |
 
-## Zostávajúce presné rozdiely oproti pôvodnému rozsahu
+## Presné zostávajúce rozdiely (nie plne splnené)
 
-- S.03/UC.03: profil mení telefón a vozidlá; editor mena/emailu a tokeny platobnej metódy chýbajú. Dôvod: školské úhrady sú simulované, nie napojenie brány. Táto časť požiadavky NIE JE splnená.
-- S.11/UC.07: karta/Apple Pay/Google Pay sú nahradené výslovnou školskou simuláciou výsledku. Reálne brány NIE SÚ implementované, podľa odsúhlasených hraníc prototypu.
-- S.07: poloha je explicitná simulácia vzdialenosti so súhlasom, nie GPS zariadenie. Služba prideľuje podľa skutočných demo súradníc/vzdialeností, nie geodetického plánu reálnej budovy.
-- S.14/UC.09: e-mail/push majú simulated outbox; reálna doprava NIE JE implementovaná.
-- S.16/S.20/S.21: kamera/snímače/rampa sú simulované. Reálne časové limity fyzických zariadení NIE SÚ preukázané funkčnými testami.
-- S.21: pri neoverenej obsadenosti pri výjazde vzniká pending_assessment bez vymyslenej sumy; bezpečný výjazd je povolený. Neskorší administratívny uzáver tohto doplatku zatiaľ nemá samostatné UI.
-- S.15: jedna refundácia na pôvodnú platbu; viacnásobné čiastkové refundácie/retry po declined nie sú podporované. Bežné storno a plná refundácia pri neprístupnom príchode sú implementované.
-- E.05: produkčné retenčné lehoty a anonymizácia nie sú nastavené; na Railway sú iba syntetické dáta.
+| Požiadavka | Realizované správanie | Chýbajúca časť a dôvod |
+|---|---|---|
+| S.03 / UC.03 | vlastný telefón, vozidlá, vyradenie bez aktívnej rezervácie, bezpečná výmena | editor mena/emailu a tokeny platobnej metódy nie sú implementované; školský rozsah sa sústreďuje na parkovací proces a simulovanú bránu |
+| S.01 / S.11 / UC.01/07 | aktivácia, úhrada/odmietnutie, credit a refund sú reálne uložené v DB | e-mail aktivácie a karta/Apple/Google Pay sú výslovné simulácie, nie externé integrácie; odsúhlasené hranice prototypu |
+| S.07 | neskoré priradenie podľa vzdialenosti demo miest; priblíženie 0–500 m so súhlasom | poloha je výslovná simulácia, nie GPS zariadenie; tick každých 10 s nie je hard real-time presne v T |
+| S.08 | skutočný demo plán dvoch miest na podlaží 0 | nie geodetická mapa skutočnej garáže; používateľ žiadal demo plán |
+| S.14 / UC.09 | periodické vyhodnotenie a dedup email/push simulated outbox | reálna doprava email/push nie je pripojená; školský simulátor |
+| S.16/S.20/S.21 | explicitné merania/poruchy, jednorazové upozornenie správcu, 4 oddelené udalosti prejazdu, bezpečný výjazd | fyzické zariadenia nie sú pripojené; nemožno dokazovať ich odozvu funkčným PASS |
+| S.05/13/16/20/21 limity | konkrétne lokálne/cloudové vzorky v TEST_RESULTS | produkčné 3/5/10 s pri dohodnutom zaťažení a reálnych rozhraniach nie sú preukázané; nezamieňať s testovou dobou |
+| S.17 | tick prepadne po T+15 iba bez entry a pri overenom voľnom pridelenom mieste, inak dedup manuálny review | po výpadku procesu sa vykoná až po reštarte; bez dôveryhodného dôkazu miesto nevyčistí |
+| S.21 | samostatný doplatok podľa aktuálneho tarifu; pri neoverenom vstupe pending_assessment bez vymyslenej sumy, výjazd povolený | pending assessment zatiaľ nemá samostatné dokončovacie UI |
+| S.15 | jedna refundácia na pôvodnú platbu, 100/50 % a plný unavailable refund, pending→success/declined | viacnásobné čiastkové refundácie/retry po declined nie sú podporované |
+| E.05 | role/vlastníctvo a syntetické údaje | produkčná retencia a anonymizácia nie sú nakonfigurované; cloud nie je určený pre reálne osobné údaje |
 
-Dokumentovanie obmedzenia nie je dôkaz splnenia požiadavky. Mapa a stavový model sú MODEL_TO_CODE.md/STATE_MODEL.md; finálne cloudové fakty sa doplnia po vykonaní.
+## Súlad a korekcie dôkazov
+
+Východisko 828c5af zodpovedalo pracovným problémom W3. Dostupný starší Parking-aplication-main.zip sa líšil; žiadny archív (1).zip sa nenašiel. AGENTS.md v projekte ani predkoch nebol. Pôvodná lokálna DB na 5432 sa nemenila; testy používajú oddelený klaster/DB. História formula_version=1 ostala bez prepočtu; nové sumy sú formula 2.
+
+Počiatočný cloudový test stale fixture zlyhal kvôli sieťovej dobe setupu; opravil sa odpočet od posledného merania, nasledujúci celý beh prešiel. Raw neúspešný log ostal oddelený. Staré W2 a počiatočné W3 snímky sú historické; aktuálne dôkazy sú len evidence/defense. Samotné napísanie obmedzenia sa nikde nepočíta ako splnenie jeho chýbajúcej časti.
+
+Pôvodné PDF/ArchiMate diagramy a slovník F01–F31 sa neprepisovali. W3_CHANGES_FOR_PDF.md poskytuje fakty na ich aktualizáciu podľa skutočných MODEL_TO_CODE.md/STATE_MODEL.md. Finálne PDF nie je súčasťou tejto implementačnej požiadavky.

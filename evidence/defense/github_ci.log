@@ -1,936 +1,943 @@
-﻿2026-12-04T16:06:55.8940098Z Current runner version: '2.338.2'
-2026-12-04T16:06:55.8960569Z ##[group]Runner Image Provisioner
-2026-12-04T16:06:55.8961501Z Hosted Compute Agent
-2026-12-04T16:06:55.8962027Z Version: 20261111.635
-2026-12-04T16:06:55.8962612Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
-2026-12-04T16:06:55.8963222Z Build Date: 2026-11-11T01:49:01Z
-2026-12-04T16:06:55.8963796Z Worker ID: {acbc8509-4f0d-4f37-9a7e-bbef8caf18a2}
-2026-12-04T16:06:55.8964476Z Region: westus2
-2026-12-04T16:06:55.8964960Z Cloud: Azure
-2026-12-04T16:06:55.8965463Z ##[endgroup]
-2026-12-04T16:06:55.8966590Z ##[group]Operating System
-2026-12-04T16:06:55.8967099Z Ubuntu
-2026-12-04T16:06:55.8967613Z 26.04.1
-2026-12-04T16:06:55.8968072Z LTS
-2026-12-04T16:06:55.8968491Z ##[endgroup]
-2026-12-04T16:06:55.8969003Z ##[group]Runner Image
-2026-12-04T16:06:55.8969502Z Image: ubuntu-26.04
-2026-12-04T16:06:55.8970060Z Version: 20261129.15.1
-2026-12-04T16:06:55.8971070Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
-2026-12-04T16:06:55.8973003Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
-2026-12-04T16:06:55.8973789Z ##[endgroup]
-2026-12-04T16:06:55.8974925Z ##[group]GITHUB_TOKEN Permissions
-2026-12-04T16:06:55.8976680Z Contents: read
-2026-12-04T16:06:55.8977263Z Metadata: read
-2026-12-04T16:06:55.8977734Z Packages: read
-2026-12-04T16:06:55.8978271Z ##[endgroup]
-2026-12-04T16:06:55.8980001Z Secret source: Actions
-2026-12-04T16:06:55.8980732Z Cache mode: write
-2026-12-04T16:06:55.8981870Z Prepare workflow directory
-2026-12-04T16:06:55.9321748Z Prepare all required actions
-2026-12-04T16:06:55.9363479Z Getting action download info
-2026-12-04T16:06:56.3202500Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
-2026-12-04T16:06:56.4448865Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
-2026-12-04T16:06:56.6769434Z Complete job name: test
-2026-12-04T16:06:56.7243439Z ##[group]Checking docker version
-2026-12-04T16:06:56.7253774Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
-2026-12-04T16:06:56.8515856Z '1.54'
-2026-12-04T16:06:56.8522569Z Docker daemon API version: '1.54'
-2026-12-04T16:06:56.8523203Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
-2026-12-04T16:06:56.8710772Z '1.54'
-2026-12-04T16:06:56.8733654Z Docker client API version: '1.54'
-2026-12-04T16:06:56.8737287Z ##[endgroup]
-2026-12-04T16:06:56.8739174Z ##[group]Clean up resources from previous jobs
-2026-12-04T16:06:56.8743799Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=46583a"
-2026-12-04T16:06:56.9330653Z ##[command]/usr/bin/docker network prune --force --filter "label=46583a"
-2026-12-04T16:06:56.9462507Z ##[endgroup]
-2026-12-04T16:06:56.9462936Z ##[group]Create local container network
-2026-12-04T16:06:56.9470989Z ##[command]/usr/bin/docker network create --label 46583a github_network_4ce2c7a2b13a4cd5b1db66b309281fe4
-2026-12-04T16:06:57.0243933Z 3052787933cc2db73f69f68721ffa0e5aad5612f1e7f523317871418b4176954
-2026-12-04T16:06:57.0262833Z ##[endgroup]
-2026-12-04T16:06:57.0283092Z ##[group]Starting postgres service container
-2026-12-04T16:06:57.0299329Z ##[command]/usr/bin/docker pull postgres:17
-2026-12-04T16:06:57.7943510Z 17: Pulling from library/postgres
-2026-12-04T16:06:58.2137532Z 5560a5ec5caf: Pulling fs layer
-2026-12-04T16:06:58.2139189Z 41741ad8f18b: Pulling fs layer
-2026-12-04T16:06:58.2140088Z cab0e189e71d: Pulling fs layer
-2026-12-04T16:06:58.2140958Z bc01b986a545: Pulling fs layer
-2026-12-04T16:06:58.2141981Z 09a41098055b: Pulling fs layer
-2026-12-04T16:06:58.2142437Z 2149995cda83: Pulling fs layer
-2026-12-04T16:06:58.2143186Z c5d30bae042e: Pulling fs layer
-2026-12-04T16:06:58.2143601Z 6c01c7b031f6: Pulling fs layer
-2026-12-04T16:06:58.2144024Z 7bc04a78df3b: Pulling fs layer
-2026-12-04T16:06:58.2144457Z 40748add9f4f: Pulling fs layer
-2026-12-04T16:06:58.2144867Z 56af9fffdfa1: Pulling fs layer
-2026-12-04T16:06:58.2145361Z a7589d02dec6: Pulling fs layer
-2026-12-04T16:06:58.2145895Z 9c65968cf2ec: Pulling fs layer
-2026-12-04T16:06:58.4512082Z a7589d02dec6: Download complete
-2026-12-04T16:06:58.4525604Z 41741ad8f18b: Download complete
-2026-12-04T16:06:58.4526045Z 5560a5ec5caf: Download complete
-2026-12-04T16:06:58.5506655Z cab0e189e71d: Download complete
-2026-12-04T16:06:58.5526312Z 56af9fffdfa1: Download complete
-2026-12-04T16:06:58.5528534Z c5d30bae042e: Download complete
-2026-12-04T16:06:58.5540069Z 7bc04a78df3b: Download complete
-2026-12-04T16:06:58.5542417Z 9c65968cf2ec: Download complete
-2026-12-04T16:06:58.6503775Z 09a41098055b: Download complete
-2026-12-04T16:06:58.6507733Z 2149995cda83: Download complete
-2026-12-04T16:06:58.6511818Z 6c01c7b031f6: Download complete
-2026-12-04T16:06:58.8502646Z 40748add9f4f: Download complete
-2026-12-04T16:06:59.5502964Z 66b88252486e: Download complete
-2026-12-04T16:06:59.6492652Z bc01b986a545: Download complete
-2026-12-04T16:06:59.7499527Z 817f3e423ed6: Download complete
-2026-12-04T16:06:59.7565870Z c5d30bae042e: Pull complete
-2026-12-04T16:06:59.7629969Z 40748add9f4f: Pull complete
-2026-12-04T16:07:00.0551855Z cab0e189e71d: Pull complete
-2026-12-04T16:07:00.0592849Z 09a41098055b: Pull complete
-2026-12-04T16:07:00.2512947Z 5560a5ec5caf: Pull complete
-2026-12-04T16:07:00.3526191Z 7bc04a78df3b: Pull complete
-2026-12-04T16:07:00.3546888Z 9c65968cf2ec: Pull complete
-2026-12-04T16:07:00.3571446Z 2149995cda83: Pull complete
-2026-12-04T16:07:02.0496924Z a7589d02dec6: Pull complete
-2026-12-04T16:07:02.0510961Z 41741ad8f18b: Pull complete
-2026-12-04T16:07:02.0519944Z 56af9fffdfa1: Pull complete
-2026-12-04T16:07:02.0534627Z 6c01c7b031f6: Pull complete
-2026-12-04T16:07:02.0537862Z bc01b986a545: Pull complete
-2026-12-04T16:07:02.0601492Z Digest: sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
-2026-12-04T16:07:02.0602201Z Status: Downloaded newer image for postgres:17
-2026-12-04T16:07:02.0607253Z docker.io/library/postgres:17
-2026-12-04T16:07:02.0694979Z ##[command]/usr/bin/docker create --name 3563e40d11184983ac3fba8a250351f6_postgres17_1d8c19 --label 46583a --network github_network_4ce2c7a2b13a4cd5b1db66b309281fe4 --network-alias postgres -p 5432:5432 --health-cmd "pg_isready -U parking -d parking_ci_test" --health-interval 5s --health-timeout 5s --health-retries 10 -e "POSTGRES_USER=parking" -e "POSTGRES_PASSWORD=ci-only" -e "POSTGRES_DB=parking_ci_test" -e GITHUB_ACTIONS=true -e CI=true postgres:17
-2026-12-04T16:07:07.0408995Z 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:07.0432130Z ##[command]/usr/bin/docker start 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:07.2582472Z 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:07.2609323Z ##[command]/usr/bin/docker ps --all --filter id=833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
-2026-12-04T16:07:07.2859747Z 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517 Up Less than a second (health: starting)
-2026-12-04T16:07:07.2890570Z ##[command]/usr/bin/docker port 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:07.3020846Z 5432/tcp -> 0.0.0.0:5432
-2026-12-04T16:07:07.3021795Z 5432/tcp -> [::]:5432
-2026-12-04T16:07:07.3071258Z ##[endgroup]
-2026-12-04T16:07:07.3080696Z ##[group]Waiting for all services to be ready
-2026-12-04T16:07:07.3092943Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:07.3223697Z starting
-2026-12-04T16:07:07.3247303Z postgres service is starting, waiting 2 seconds before checking again.
-2026-12-04T16:07:09.3240604Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:09.3364063Z starting
-2026-12-04T16:07:09.3377380Z postgres service is starting, waiting 3 seconds before checking again.
-2026-12-04T16:07:13.1570949Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:13.1694487Z healthy
-2026-12-04T16:07:13.1710703Z postgres service is healthy.
-2026-12-04T16:07:13.1711280Z ##[endgroup]
-2026-12-04T16:07:13.1944214Z ##[group]Run actions/checkout@v4
-2026-12-04T16:07:13.1944655Z with:
-2026-12-04T16:07:13.1944859Z   repository: Zephear/Parking-aplication
-2026-12-04T16:07:13.1947342Z   token: ***
-2026-12-04T16:07:13.1947529Z   ssh-strict: true
-2026-12-04T16:07:13.1947703Z   ssh-user: git
-2026-12-04T16:07:13.1947880Z   persist-credentials: true
-2026-12-04T16:07:13.1948075Z   clean: true
-2026-12-04T16:07:13.1948261Z   sparse-checkout-cone-mode: true
-2026-12-04T16:07:13.1948470Z   fetch-depth: 1
-2026-12-04T16:07:13.1948634Z   fetch-tags: false
-2026-12-04T16:07:13.1948804Z   show-progress: true
-2026-12-04T16:07:13.1948996Z   lfs: false
-2026-12-04T16:07:13.1949158Z   submodules: false
-2026-12-04T16:07:13.1949330Z   set-safe-directory: true
-2026-12-04T16:07:13.1949536Z   allow-unsafe-pr-checkout: false
-2026-12-04T16:07:13.1949864Z env:
-2026-12-04T16:07:13.1950220Z   TEST_DATABASE_URL: ***localhost:5432/parking_ci_test
-2026-12-04T16:07:13.1950503Z   SECRET_KEY: ci-only-secret-key-000000000000000000
-2026-12-04T16:07:13.1950784Z ##[endgroup]
-2026-12-04T16:07:13.6812798Z Syncing repository: Zephear/Parking-aplication
-2026-12-04T16:07:13.6814059Z ##[group]Getting Git version info
-2026-12-04T16:07:13.6814517Z Working directory is '/home/runner/work/Parking-aplication/Parking-aplication'
-2026-12-04T16:07:13.6815065Z [command]/usr/bin/git version
-2026-12-04T16:07:13.6815314Z git version 2.56.1
-2026-12-04T16:07:13.6816032Z ##[endgroup]
-2026-12-04T16:07:13.6819239Z Temporarily overriding HOME='/home/runner/work/_temp/ab866013-2036-4700-b5a5-b054e2b48b4d' before making global git config changes
-2026-12-04T16:07:13.6819871Z Adding repository directory to the temporary git global config as a safe directory
-2026-12-04T16:07:13.6820416Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Parking-aplication/Parking-aplication
-2026-12-04T16:07:13.7058116Z Deleting the contents of '/home/runner/work/Parking-aplication/Parking-aplication'
-2026-12-04T16:07:13.7061285Z ##[group]Initializing the repository
-2026-12-04T16:07:13.7066631Z [command]/usr/bin/git init /home/runner/work/Parking-aplication/Parking-aplication
-2026-12-04T16:07:13.7288817Z hint: Using 'master' as the name for the initial branch. This default branch name
-2026-12-04T16:07:13.7289804Z hint: will change to "main" in Git 3.0. To configure the initial branch name
-2026-12-04T16:07:13.7290709Z hint: to use in all of your new repositories, which will suppress this warning,
-2026-12-04T16:07:13.7291210Z hint: call:
-2026-12-04T16:07:13.7291582Z hint:
-2026-12-04T16:07:13.7291999Z hint: 	git config --global init.defaultBranch <name>
-2026-12-04T16:07:13.7292423Z hint:
-2026-12-04T16:07:13.7292803Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
-2026-12-04T16:07:13.7293426Z hint: 'development'. The just-created branch can be renamed via this command:
-2026-12-04T16:07:13.7293886Z hint:
-2026-12-04T16:07:13.7294130Z hint: 	git branch -m <name>
-2026-12-04T16:07:13.7294432Z hint:
-2026-12-04T16:07:13.7294839Z hint: Disable this message with "git config set advice.defaultBranchName false"
-2026-12-04T16:07:13.7296733Z Initialized empty Git repository in /home/runner/work/Parking-aplication/Parking-aplication/.git/
-2026-12-04T16:07:13.7306754Z [command]/usr/bin/git remote add origin https://github.com/Zephear/Parking-aplication
-2026-12-04T16:07:13.7351289Z ##[endgroup]
-2026-12-04T16:07:13.7351961Z ##[group]Disabling automatic garbage collection
-2026-12-04T16:07:13.7355445Z [command]/usr/bin/git config --local gc.auto 0
-2026-12-04T16:07:13.7384549Z ##[endgroup]
-2026-12-04T16:07:13.7385008Z ##[group]Setting up auth
-2026-12-04T16:07:13.7390422Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-2026-12-04T16:07:13.7420161Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-2026-12-04T16:07:13.7779771Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-2026-12-04T16:07:13.7808488Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-2026-12-04T16:07:13.8038065Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-12-04T16:07:13.8068433Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-04T16:07:13.8296881Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
-2026-12-04T16:07:13.8330661Z ##[endgroup]
-2026-12-04T16:07:13.8331174Z ##[group]Fetching the repository
-2026-12-04T16:07:13.8338442Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +6d52b9bade954a2e0369beb7a048d455c98ae13a:refs/remotes/origin/codex/w3-defense
-2026-12-04T16:07:14.2670913Z From https://github.com/Zephear/Parking-aplication
-2026-12-04T16:07:14.2671698Z  * [new ref]         6d52b9bade954a2e0369beb7a048d455c98ae13a -> origin/codex/w3-defense
-2026-12-04T16:07:14.2675571Z ##[endgroup]
-2026-12-04T16:07:14.2676050Z ##[group]Determining the checkout info
-2026-12-04T16:07:14.2678328Z ##[endgroup]
-2026-12-04T16:07:14.2684409Z [command]/usr/bin/git sparse-checkout disable
-2026-12-04T16:07:14.2727477Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
-2026-12-04T16:07:14.2753016Z ##[group]Checking out the ref
-2026-12-04T16:07:14.2757268Z [command]/usr/bin/git checkout --progress --force -B codex/w3-defense refs/remotes/origin/codex/w3-defense
-2026-12-04T16:07:14.2987546Z Switched to a new branch 'codex/w3-defense'
-2026-12-04T16:07:14.2991990Z branch 'codex/w3-defense' set up to track 'origin/codex/w3-defense'.
-2026-12-04T16:07:14.2997699Z ##[endgroup]
-2026-12-04T16:07:14.3035982Z [command]/usr/bin/git log -1 --format=%H
-2026-12-04T16:07:14.3056928Z 6d52b9bade954a2e0369beb7a048d455c98ae13a
-2026-12-04T16:07:14.3281288Z ##[group]Run actions/setup-python@v5
-2026-12-04T16:07:14.3281753Z with:
-2026-12-04T16:07:14.3281921Z   python-version: 3.12
-2026-12-04T16:07:14.3282114Z   check-latest: false
-2026-12-04T16:07:14.3284494Z   token: ***
-2026-12-04T16:07:14.3284683Z   update-environment: true
-2026-12-04T16:07:14.3284888Z   allow-prereleases: false
-2026-12-04T16:07:14.3285072Z   freethreaded: false
-2026-12-04T16:07:14.3285243Z env:
-2026-12-04T16:07:14.3285585Z   TEST_DATABASE_URL: ***localhost:5432/parking_ci_test
-2026-12-04T16:07:14.3285873Z   SECRET_KEY: ci-only-secret-key-000000000000000000
-2026-12-04T16:07:14.3286131Z ##[endgroup]
-2026-12-04T16:07:14.4345613Z ##[group]Installed versions
-2026-12-04T16:07:14.4463475Z (node:2591) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
-2026-12-04T16:07:14.4464387Z (Use `node --trace-deprecation ...` to show where the warning was created)
-2026-12-04T16:07:14.4465026Z Successfully set up CPython (3.12.16)
-2026-12-04T16:07:14.4465604Z ##[endgroup]
-2026-12-04T16:07:14.4605744Z ##[group]Run pip install -r requirements.txt
-2026-12-04T16:07:14.4606132Z [36;1mpip install -r requirements.txt[0m
-2026-12-04T16:07:14.4750329Z shell: /usr/bin/bash -e {0}
-2026-12-04T16:07:14.4750558Z env:
-2026-12-04T16:07:14.4751070Z   TEST_DATABASE_URL: ***localhost:5432/parking_ci_test
-2026-12-04T16:07:14.4751545Z   SECRET_KEY: ci-only-secret-key-000000000000000000
-2026-12-04T16:07:14.4751859Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
-2026-12-04T16:07:14.4752224Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
-2026-12-04T16:07:14.4752772Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-2026-12-04T16:07:14.4753079Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-2026-12-04T16:07:14.4753380Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-2026-12-04T16:07:14.4753684Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
-2026-12-04T16:07:14.4753954Z ##[endgroup]
-2026-12-04T16:07:18.6381220Z Collecting Flask==3.0.3 (from -r requirements.txt (line 1))
-2026-12-04T16:07:18.6817901Z   Downloading flask-3.0.3-py3-none-any.whl.metadata (3.2 kB)
-2026-12-04T16:07:18.7382642Z Collecting psycopg2-binary==2.9.9 (from -r requirements.txt (line 2))
-2026-12-04T16:07:18.7449630Z   Downloading psycopg2_binary-2.9.9-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.4 kB)
-2026-12-04T16:07:18.7806397Z Collecting tzdata==2025.2 (from -r requirements.txt (line 3))
-2026-12-04T16:07:18.7875037Z   Downloading tzdata-2025.2-py2.py3-none-any.whl.metadata (1.4 kB)
-2026-12-04T16:07:18.8168220Z Collecting waitress==3.0.2 (from -r requirements.txt (line 4))
-2026-12-04T16:07:18.8233824Z   Downloading waitress-3.0.2-py3-none-any.whl.metadata (5.8 kB)
-2026-12-04T16:07:18.8423917Z Collecting Werkzeug>=3.0.0 (from Flask==3.0.3->-r requirements.txt (line 1))
-2026-12-04T16:07:18.8488065Z   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
-2026-12-04T16:07:18.8636782Z Collecting Jinja2>=3.1.2 (from Flask==3.0.3->-r requirements.txt (line 1))
-2026-12-04T16:07:18.8740779Z   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
-2026-12-04T16:07:18.8945757Z Collecting itsdangerous>=2.1.2 (from Flask==3.0.3->-r requirements.txt (line 1))
-2026-12-04T16:07:18.9009863Z   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
-2026-12-04T16:07:18.9336769Z Collecting click>=8.1.3 (from Flask==3.0.3->-r requirements.txt (line 1))
-2026-12-04T16:07:18.9407938Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
-2026-12-04T16:07:18.9564867Z Collecting blinker>=1.6.2 (from Flask==3.0.3->-r requirements.txt (line 1))
-2026-12-04T16:07:18.9632567Z   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
-2026-12-04T16:07:19.0430488Z Collecting MarkupSafe>=2.0 (from Jinja2>=3.1.2->Flask==3.0.3->-r requirements.txt (line 1))
-2026-12-04T16:07:19.0497781Z   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
-2026-12-04T16:07:19.0598512Z Downloading flask-3.0.3-py3-none-any.whl (101 kB)
-2026-12-04T16:07:19.0983610Z Downloading psycopg2_binary-2.9.9-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.0 MB)
-2026-12-04T16:07:19.3107000Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 14.0 MB/s  0:00:00
-2026-12-04T16:07:19.3176652Z Downloading tzdata-2025.2-py2.py3-none-any.whl (347 kB)
-2026-12-04T16:07:19.3340905Z Downloading waitress-3.0.2-py3-none-any.whl (56 kB)
-2026-12-04T16:07:19.3422934Z Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
-2026-12-04T16:07:19.3509451Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
-2026-12-04T16:07:19.3589928Z Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
-2026-12-04T16:07:19.3669417Z Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
-2026-12-04T16:07:19.3751820Z Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
-2026-12-04T16:07:19.3837806Z Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
-2026-12-04T16:07:19.8787553Z Installing collected packages: waitress, tzdata, psycopg2-binary, MarkupSafe, itsdangerous, click, blinker, Werkzeug, Jinja2, Flask
-2026-12-04T16:07:20.4329370Z 
-2026-12-04T16:07:20.4342126Z Successfully installed Flask-3.0.3 Jinja2-3.1.6 MarkupSafe-3.0.4 Werkzeug-3.1.9 blinker-1.9.0 click-8.5.1 itsdangerous-2.2.0 psycopg2-binary-2.9.9 tzdata-2025.2 waitress-3.0.2
-2026-12-04T16:07:20.4843030Z ##[group]Run python -m unittest discover -s tests -v
-2026-12-04T16:07:20.4843375Z [36;1mpython -m unittest discover -s tests -v[0m
-2026-12-04T16:07:20.4874795Z shell: /usr/bin/bash -e {0}
-2026-12-04T16:07:20.4875012Z env:
-2026-12-04T16:07:20.4875445Z   TEST_DATABASE_URL: ***localhost:5432/parking_ci_test
-2026-12-04T16:07:20.4875750Z   SECRET_KEY: ci-only-secret-key-000000000000000000
-2026-12-04T16:07:20.4876057Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
-2026-12-04T16:07:20.4876401Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
-2026-12-04T16:07:20.4876733Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-2026-12-04T16:07:20.4877031Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-2026-12-04T16:07:20.4877330Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
-2026-12-04T16:07:20.4877623Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
-2026-12-04T16:07:20.4877877Z ##[endgroup]
-2026-12-04T16:07:22.3729143Z test_TC_01_N_duplicate (test_booking.W3Tests.test_TC_01_N_duplicate) ... ok
-2026-12-04T16:07:22.7007721Z test_TC_01_P_registration_activation (test_booking.W3Tests.test_TC_01_P_registration_activation) ... ok
-2026-12-04T16:07:23.4874355Z test_TC_02_N_lockout (test_booking.W3Tests.test_TC_02_N_lockout) ... ok
-2026-12-04T16:07:23.9427073Z test_TC_02_P_login (test_booking.W3Tests.test_TC_02_P_login) ... ok
-2026-12-04T16:07:24.1618931Z test_TC_03_N_foreign_vehicle (test_booking.W3Tests.test_TC_03_N_foreign_vehicle) ... ok
-2026-12-04T16:07:24.3994956Z test_TC_03_P_profile (test_booking.W3Tests.test_TC_03_P_profile) ... ok
-2026-12-04T16:07:24.5969256Z test_TC_04_N_stale (test_booking.W3Tests.test_TC_04_N_stale) ... ok
-2026-12-04T16:07:24.8145782Z test_TC_04_P_physical (test_booking.W3Tests.test_TC_04_P_physical) ... ok
-2026-12-04T16:07:25.0786497Z test_TC_05_N_full (test_booking.W3Tests.test_TC_05_N_full) ... ok
-2026-12-04T16:07:25.3161452Z test_TC_05_P_booking (test_booking.W3Tests.test_TC_05_P_booking) ... ok
-2026-12-04T16:07:25.5566757Z test_TC_06_N_foreign_detail (test_booking.W3Tests.test_TC_06_N_foreign_detail) ... ok
-2026-12-04T16:07:25.7826227Z test_TC_06_P_details (test_booking.W3Tests.test_TC_06_P_details) ... ok
-2026-12-04T16:07:26.1080129Z test_TC_07_N_decline (test_booking.W3Tests.test_TC_07_N_decline) ... ok
-2026-12-04T16:07:26.4475885Z test_TC_07_P_idempotency (test_booking.W3Tests.test_TC_07_P_idempotency) ... ok
-2026-12-04T16:07:26.6827667Z test_TC_08_N_started (test_booking.W3Tests.test_TC_08_N_started) ... ok
-2026-12-04T16:07:27.0335120Z test_TC_08_P_cancel (test_booking.W3Tests.test_TC_08_P_cancel) ... ok
-2026-12-04T16:07:27.3307537Z test_TC_09_N_threshold (test_booking.W3Tests.test_TC_09_N_threshold) ... ok
-2026-12-04T16:07:27.5468645Z test_TC_09_P_notifications (test_booking.W3Tests.test_TC_09_P_notifications) ... ok
-2026-12-04T16:07:27.7869905Z test_TC_10_N_filters (test_booking.W3Tests.test_TC_10_N_filters) ... ok
-2026-12-04T16:07:28.0663049Z test_TC_10_P_history (test_booking.W3Tests.test_TC_10_P_history) ... ok
-2026-12-04T16:07:28.3010920Z test_TC_11_N_occupied (test_booking.W3Tests.test_TC_11_N_occupied) ... ok
-2026-12-04T16:07:28.5583082Z test_TC_11_P_entry (test_booking.W3Tests.test_TC_11_P_entry) ... ok
-2026-12-04T16:07:28.9115344Z test_TC_12_N_safe_exit_debt (test_booking.W3Tests.test_TC_12_N_safe_exit_debt) ... ok
-2026-12-04T16:07:29.1632038Z test_TC_12_P_exit (test_booking.W3Tests.test_TC_12_P_exit) ... ok
-2026-12-04T16:07:29.4962134Z test_TC_13_N_invalid_tariff (test_booking.W3Tests.test_TC_13_N_invalid_tariff) ... ok
-2026-12-04T16:07:29.7433083Z test_TC_13_P_tariff (test_booking.W3Tests.test_TC_13_P_tariff) ... ok
-2026-12-04T16:07:29.9676201Z test_assignment_unknown_signal_never_opens (test_booking.W3Tests.test_assignment_unknown_signal_never_opens) ... ok
-2026-12-04T16:07:30.2327674Z test_assignment_window_nearest_and_alternative (test_booking.W3Tests.test_assignment_window_nearest_and_alternative) ... ok
-2026-12-04T16:07:30.5602239Z test_capacity_holds_race_and_no_early_slot (test_booking.W3Tests.test_capacity_holds_race_and_no_early_slot) ... ok
-2026-12-04T16:07:31.0247301Z test_capacity_sweep_not_total_overlap_count (test_booking.W3Tests.test_capacity_sweep_not_total_overlap_count) ... ok
-2026-12-04T16:07:31.4188428Z test_capacity_sweep_rejects_middle_subinterval (test_booking.W3Tests.test_capacity_sweep_rejects_middle_subinterval) ... ok
-2026-12-04T16:07:31.6875200Z test_credit_concurrent_spend (test_booking.W3Tests.test_credit_concurrent_spend) ... ok
-2026-12-04T16:07:32.0355371Z test_credit_concurrent_topup (test_booking.W3Tests.test_credit_concurrent_topup) ... ok
-2026-12-04T16:07:32.2779361Z test_credit_http_owner_and_invalid_request (test_booking.W3Tests.test_credit_http_owner_and_invalid_request) ... ok
-2026-12-04T16:07:32.5092990Z test_credit_insufficient_no_negative (test_booking.W3Tests.test_credit_insufficient_no_negative) ... ok
-2026-12-04T16:07:32.7908392Z test_credit_payment_refund_source_and_replay (test_booking.W3Tests.test_credit_payment_refund_source_and_replay) ... ok
-2026-12-04T16:07:33.0797654Z test_credit_topup_replay_and_immutable_ledger (test_booking.W3Tests.test_credit_topup_replay_and_immutable_ledger) ... ok
-2026-12-04T16:07:33.3205426Z test_custom_tariff_bands_snapshot_and_db_validation (test_booking.W3Tests.test_custom_tariff_bands_snapshot_and_db_validation) ... ok
-2026-12-04T16:07:33.5363205Z test_explicit_sensor_simulation_only (test_booking.W3Tests.test_explicit_sensor_simulation_only) ... ok
-2026-12-04T16:07:33.7698396Z test_full_refund_when_arrival_has_no_safe_slot (test_booking.W3Tests.test_full_refund_when_arrival_has_no_safe_slot) ... ok
-2026-12-04T16:07:34.0112740Z test_regression_TTL_and_expired_hold (test_booking.W3Tests.test_regression_TTL_and_expired_hold) ... ok
-2026-12-04T16:07:34.6327674Z test_regression_adjacent_replacement (test_booking.W3Tests.test_regression_adjacent_replacement) ... ok
-2026-12-04T16:07:35.0263947Z test_regression_csrf_owner_http (test_booking.W3Tests.test_regression_csrf_owner_http) ... ok
-2026-12-04T16:07:35.4252401Z test_regression_database_guards (test_booking.W3Tests.test_regression_database_guards) ... ok
-2026-12-04T16:07:35.7007269Z test_regression_duplicate_migration_atomic (test_booking.W3Tests.test_regression_duplicate_migration_atomic) ... ok
-2026-12-04T16:07:36.1728327Z test_regression_exit_current_tariff_and_pending (test_booking.W3Tests.test_regression_exit_current_tariff_and_pending) ... ok
-2026-12-04T16:07:36.7454848Z test_regression_immediate (test_booking.W3Tests.test_regression_immediate) ... ok
-2026-12-04T16:07:37.0065823Z test_regression_last_slot_race (test_booking.W3Tests.test_regression_last_slot_race) ... ok
-2026-12-04T16:07:37.3667190Z test_regression_noshow_half_refund (test_booking.W3Tests.test_regression_noshow_half_refund) ... ok
-2026-12-04T16:07:37.8044417Z Applied 001_w2.sql
-2026-12-04T16:07:37.8044755Z Applied 002_w3.sql
-2026-12-04T16:07:37.8045059Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8045291Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8045551Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8045787Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8045984Z Applied 001_w2.sql
-2026-12-04T16:07:37.8046160Z Applied 002_w3.sql
-2026-12-04T16:07:37.8046346Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8046537Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8046741Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8046957Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8047141Z Applied 001_w2.sql
-2026-12-04T16:07:37.8047297Z Applied 002_w3.sql
-2026-12-04T16:07:37.8047455Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8047640Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8047833Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8048038Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8048230Z Applied 001_w2.sql
-2026-12-04T16:07:37.8048395Z Applied 002_w3.sql
-2026-12-04T16:07:37.8048558Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8048751Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8049194Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8049412Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8049596Z Applied 001_w2.sql
-2026-12-04T16:07:37.8049759Z Applied 002_w3.sql
-2026-12-04T16:07:37.8050045Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8050234Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8050436Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8050664Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8050863Z Applied 001_w2.sql
-2026-12-04T16:07:37.8051032Z Applied 002_w3.sql
-2026-12-04T16:07:37.8051200Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8051586Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8051902Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8052119Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8052314Z Applied 001_w2.sql
-2026-12-04T16:07:37.8052474Z Applied 002_w3.sql
-2026-12-04T16:07:37.8052636Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8052820Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8053014Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8053224Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8053408Z Applied 001_w2.sql
-2026-12-04T16:07:37.8053564Z Applied 002_w3.sql
-2026-12-04T16:07:37.8053727Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8053909Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8054105Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8054314Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8054492Z Applied 001_w2.sql
-2026-12-04T16:07:37.8054646Z Applied 002_w3.sql
-2026-12-04T16:07:37.8054805Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8054990Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8055192Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8055398Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8055580Z Applied 001_w2.sql
-2026-12-04T16:07:37.8055737Z Applied 002_w3.sql
-2026-12-04T16:07:37.8055895Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8056081Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8056281Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8056485Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8056664Z Applied 001_w2.sql
-2026-12-04T16:07:37.8056820Z Applied 002_w3.sql
-2026-12-04T16:07:37.8056987Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8057170Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8057362Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8057622Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8057840Z Applied 001_w2.sql
-2026-12-04T16:07:37.8057998Z Applied 002_w3.sql
-2026-12-04T16:07:37.8058161Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8058342Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8058538Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8058738Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8058918Z Applied 001_w2.sql
-2026-12-04T16:07:37.8059077Z Applied 002_w3.sql
-2026-12-04T16:07:37.8059241Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8059417Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8059622Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8059826Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8060006Z Applied 001_w2.sql
-2026-12-04T16:07:37.8060163Z Applied 002_w3.sql
-2026-12-04T16:07:37.8060349Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8085521Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8085955Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8086329Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8086561Z Applied 001_w2.sql
-2026-12-04T16:07:37.8086736Z Applied 002_w3.sql
-2026-12-04T16:07:37.8086988Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8087306Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8087655Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8087992Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8088293Z Applied 001_w2.sql
-2026-12-04T16:07:37.8088548Z Applied 002_w3.sql
-2026-12-04T16:07:37.8088818Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8089128Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8089444Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8089974Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8090260Z Applied 001_w2.sql
-2026-12-04T16:07:37.8090495Z Applied 002_w3.sql
-2026-12-04T16:07:37.8090753Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8091199Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8091668Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8091997Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8092290Z Applied 001_w2.sql
-2026-12-04T16:07:37.8092544Z Applied 002_w3.sql
-2026-12-04T16:07:37.8092809Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8093103Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8093427Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8093755Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8094044Z Applied 001_w2.sql
-2026-12-04T16:07:37.8094313Z Applied 002_w3.sql
-2026-12-04T16:07:37.8094593Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8094898Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8095228Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8095574Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8095892Z Applied 001_w2.sql
-2026-12-04T16:07:37.8096142Z Applied 002_w3.sql
-2026-12-04T16:07:37.8096391Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8096695Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8097024Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8097363Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8097656Z Applied 001_w2.sql
-2026-12-04T16:07:37.8097874Z Applied 002_w3.sql
-2026-12-04T16:07:37.8098103Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8098374Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8098698Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8099020Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8099315Z Applied 001_w2.sql
-2026-12-04T16:07:37.8099564Z Applied 002_w3.sql
-2026-12-04T16:07:37.8099823Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8100117Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8100433Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8100932Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8101226Z Applied 001_w2.sql
-2026-12-04T16:07:37.8101615Z Applied 002_w3.sql
-2026-12-04T16:07:37.8101877Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8102174Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8102504Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8102843Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8103137Z Applied 001_w2.sql
-2026-12-04T16:07:37.8103397Z Applied 002_w3.sql
-2026-12-04T16:07:37.8103666Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8103971Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8104312Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8104653Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8104951Z Applied 001_w2.sql
-2026-12-04T16:07:37.8105202Z Applied 002_w3.sql
-2026-12-04T16:07:37.8105462Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8105767Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8106092Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8106433Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8106730Z Applied 001_w2.sql
-2026-12-04T16:07:37.8106988Z Applied 002_w3.sql
-2026-12-04T16:07:37.8107256Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8107567Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8107905Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8108259Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8108567Z Applied 001_w2.sql
-2026-12-04T16:07:37.8108826Z Applied 002_w3.sql
-2026-12-04T16:07:37.8109100Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8109469Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8109808Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8110163Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8110470Z Applied 001_w2.sql
-2026-12-04T16:07:37.8110712Z Applied 002_w3.sql
-2026-12-04T16:07:37.8110989Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8111299Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8111765Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8112094Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8112596Z Applied 001_w2.sql
-2026-12-04T16:07:37.8112857Z Applied 002_w3.sql
-2026-12-04T16:07:37.8113124Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8113426Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8113881Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8114224Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8114531Z Applied 001_w2.sql
-2026-12-04T16:07:37.8114785Z Applied 002_w3.sql
-2026-12-04T16:07:37.8115050Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8115342Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8115659Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8115987Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8116273Z Applied 001_w2.sql
-2026-12-04T16:07:37.8116515Z Applied 002_w3.sql
-2026-12-04T16:07:37.8116763Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8117048Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8117372Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8117720Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8118001Z Applied 001_w2.sql
-2026-12-04T16:07:37.8118253Z Applied 002_w3.sql
-2026-12-04T16:07:37.8118506Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8118807Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8119129Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8119465Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8119757Z Applied 001_w2.sql
-2026-12-04T16:07:37.8120039Z Applied 002_w3.sql
-2026-12-04T16:07:37.8120300Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8120599Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8120921Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8121260Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8121723Z Applied 001_w2.sql
-2026-12-04T16:07:37.8121968Z Applied 002_w3.sql
-2026-12-04T16:07:37.8122233Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8122536Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8122852Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8123182Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8123470Z Applied 001_w2.sql
-2026-12-04T16:07:37.8123727Z Applied 002_w3.sql
-2026-12-04T16:07:37.8123985Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8124272Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8124593Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8124924Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8125205Z Applied 001_w2.sql
-2026-12-04T16:07:37.8125459Z Applied 002_w3.sql
-2026-12-04T16:07:37.8125728Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8126017Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8126324Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8126649Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8126933Z Applied 001_w2.sql
-2026-12-04T16:07:37.8127183Z Applied 002_w3.sql
-2026-12-04T16:07:37.8127435Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8127714Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8128028Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8128367Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8128660Z Applied 001_w2.sql
-2026-12-04T16:07:37.8128916Z Applied 002_w3.sql
-2026-12-04T16:07:37.8129173Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8129465Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8129776Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8130127Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8130408Z Applied 001_w2.sql
-2026-12-04T16:07:37.8130651Z Applied 002_w3.sql
-2026-12-04T16:07:37.8130906Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8131202Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8131694Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8132019Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8132306Z Applied 001_w2.sql
-2026-12-04T16:07:37.8132560Z Applied 002_w3.sql
-2026-12-04T16:07:37.8132824Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8133113Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8133436Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8133775Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8134059Z Applied 001_w2.sql
-2026-12-04T16:07:37.8134302Z Applied 002_w3.sql
-2026-12-04T16:07:37.8134725Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8135027Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8135350Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8135844Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8136134Z Applied 001_w2.sql
-2026-12-04T16:07:37.8136384Z Applied 002_w3.sql
-2026-12-04T16:07:37.8136641Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8136950Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8137272Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8137605Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8137895Z Applied 001_w2.sql
-2026-12-04T16:07:37.8138140Z Applied 002_w3.sql
-2026-12-04T16:07:37.8138390Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8138690Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8139012Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8139354Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8139649Z Applied 001_w2.sql
-2026-12-04T16:07:37.8139901Z Applied 002_w3.sql
-2026-12-04T16:07:37.8140171Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8140467Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8140791Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8141134Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8141574Z Applied 001_w2.sql
-2026-12-04T16:07:37.8141819Z Applied 002_w3.sql
-2026-12-04T16:07:37.8142078Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8142366Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8142672Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8143008Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8143286Z Applied 001_w2.sql
-2026-12-04T16:07:37.8143532Z Applied 001_w2.sql
-2026-12-04T16:07:37.8143776Z Applied 002_w3.sql
-2026-12-04T16:07:37.8144039Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8144343Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8144674Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8145016Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8145311Z Applied 001_w2.sql
-2026-12-04T16:07:37.8145567Z Applied 002_w3.sql
-2026-12-04T16:07:37.8145826Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8146121Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8146461Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8146789Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8147076Z Applied 001_w2.sql
-2026-12-04T16:07:37.8147321Z Applied 002_w3.sql
-2026-12-04T16:07:37.8147582Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8147874Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8148184Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8148507Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8148801Z Applied 001_w2.sql
-2026-12-04T16:07:37.8149050Z Applied 002_w3.sql
-2026-12-04T16:07:37.8149307Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8149597Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8149907Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8150231Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8150526Z Applied 001_w2.sql
-2026-12-04T16:07:37.8150779Z Applied 002_w3.sql
-2026-12-04T16:07:37.8151035Z Applied 003_integrity.sql
-2026-12-04T16:07:37.8151482Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:37.8151799Z Applied 005_notification_channel.sql
-2026-12-04T16:07:37.8152132Z Applied 006_w3_completion.sql
-2026-12-04T16:07:37.8152415Z Applied 001_w2.sql
-2026-12-04T16:07:37.8290780Z test_regression_old_migration (test_booking.W3Tests.test_regression_old_migration) ... ok
-2026-12-04T16:07:38.2597944Z test_regression_refund_limits (test_booking.W3Tests.test_regression_refund_limits) ... ok
-2026-12-04T16:07:38.5054827Z test_regression_rollback (test_booking.W3Tests.test_regression_rollback) ... ok
-2026-12-04T16:07:38.7540614Z test_regression_sensor_order_dedup (test_booking.W3Tests.test_regression_sensor_order_dedup) ... ok
-2026-12-04T16:07:38.9997339Z test_regression_stale_quote_and_cross_hold (test_booking.W3Tests.test_regression_stale_quote_and_cross_hold) ... ok
-2026-12-04T16:07:39.1997918Z test_regression_time_DST_price_bands (test_booking.W3Tests.test_regression_time_DST_price_bands) ... ok
-2026-12-04T16:07:39.4364882Z test_scheduler_replay_no_sensor_invention (test_booking.W3Tests.test_scheduler_replay_no_sensor_invention) ... ok
-2026-12-04T16:07:39.7359681Z test_scheduler_stale_review_and_expiry_once (test_booking.W3Tests.test_scheduler_stale_review_and_expiry_once) ... ok
-2026-12-04T16:07:40.0356736Z test_simulated_gateway_refund_does_not_create_credit (test_booking.W3Tests.test_simulated_gateway_refund_does_not_create_credit) ... ok
-2026-12-04T16:07:40.0357458Z 
-2026-12-04T16:07:40.0357910Z ----------------------------------------------------------------------
-2026-12-04T16:07:40.0358607Z Ran 58 tests in 18.283s
-2026-12-04T16:07:40.0358849Z 
-2026-12-04T16:07:40.0358972Z OK
-2026-12-04T16:07:40.0369606Z Applied 002_w3.sql
-2026-12-04T16:07:40.0369929Z Applied 003_integrity.sql
-2026-12-04T16:07:40.0370246Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:40.0370568Z Applied 005_notification_channel.sql
-2026-12-04T16:07:40.0370874Z Applied 006_w3_completion.sql
-2026-12-04T16:07:40.0371114Z Applied 001_w2.sql
-2026-12-04T16:07:40.0371291Z Applied 002_w3.sql
-2026-12-04T16:07:40.0371678Z Applied 003_integrity.sql
-2026-12-04T16:07:40.0371975Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:40.0372235Z Applied 005_notification_channel.sql
-2026-12-04T16:07:40.0372452Z Applied 006_w3_completion.sql
-2026-12-04T16:07:40.0372642Z Applied 001_w2.sql
-2026-12-04T16:07:40.0372806Z Applied 002_w3.sql
-2026-12-04T16:07:40.0372987Z Applied 003_integrity.sql
-2026-12-04T16:07:40.0373179Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:40.0373382Z Applied 005_notification_channel.sql
-2026-12-04T16:07:40.0373595Z Applied 006_w3_completion.sql
-2026-12-04T16:07:40.0373797Z Applied 001_w2.sql
-2026-12-04T16:07:40.0373963Z Applied 002_w3.sql
-2026-12-04T16:07:40.0374135Z Applied 003_integrity.sql
-2026-12-04T16:07:40.0374323Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:40.0374531Z Applied 005_notification_channel.sql
-2026-12-04T16:07:40.0374745Z Applied 006_w3_completion.sql
-2026-12-04T16:07:40.0374943Z Applied 001_w2.sql
-2026-12-04T16:07:40.0375104Z Applied 002_w3.sql
-2026-12-04T16:07:40.0375267Z Applied 003_integrity.sql
-2026-12-04T16:07:40.0375456Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:40.0375661Z Applied 005_notification_channel.sql
-2026-12-04T16:07:40.0375874Z Applied 006_w3_completion.sql
-2026-12-04T16:07:40.0376052Z Applied 001_w2.sql
-2026-12-04T16:07:40.0376208Z Applied 002_w3.sql
-2026-12-04T16:07:40.0376370Z Applied 003_integrity.sql
-2026-12-04T16:07:40.0376551Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:40.0376745Z Applied 005_notification_channel.sql
-2026-12-04T16:07:40.0376955Z Applied 006_w3_completion.sql
-2026-12-04T16:07:40.0377137Z Applied 001_w2.sql
-2026-12-04T16:07:40.0377295Z Applied 002_w3.sql
-2026-12-04T16:07:40.0377456Z Applied 003_integrity.sql
-2026-12-04T16:07:40.0377634Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:40.0377874Z Applied 005_notification_channel.sql
-2026-12-04T16:07:40.0378087Z Applied 006_w3_completion.sql
-2026-12-04T16:07:40.0378275Z Applied 001_w2.sql
-2026-12-04T16:07:40.0378432Z Applied 002_w3.sql
-2026-12-04T16:07:40.0378593Z Applied 003_integrity.sql
-2026-12-04T16:07:40.0378771Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:40.0378986Z Applied 005_notification_channel.sql
-2026-12-04T16:07:40.0379201Z Applied 006_w3_completion.sql
-2026-12-04T16:07:40.0379385Z Applied 001_w2.sql
-2026-12-04T16:07:40.0379545Z Applied 002_w3.sql
-2026-12-04T16:07:40.0379711Z Applied 003_integrity.sql
-2026-12-04T16:07:40.0379891Z Applied 004_exit_assessment.sql
-2026-12-04T16:07:40.0380083Z Applied 005_notification_channel.sql
-2026-12-04T16:07:40.0380285Z Applied 006_w3_completion.sql
-2026-12-04T16:07:40.0727107Z Post job cleanup.
-2026-12-04T16:07:40.1696866Z (node:3082) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
-2026-12-04T16:07:40.1697501Z (Use `node --trace-deprecation ...` to show where the warning was created)
-2026-12-04T16:07:40.1825200Z Post job cleanup.
-2026-12-04T16:07:40.2568128Z [command]/usr/bin/git version
-2026-12-04T16:07:40.2606303Z git version 2.56.1
-2026-12-04T16:07:40.2635549Z Temporarily overriding HOME='/home/runner/work/_temp/cd695d84-f1d3-4a74-ba76-123e957e5c12' before making global git config changes
-2026-12-04T16:07:40.2636815Z Adding repository directory to the temporary git global config as a safe directory
-2026-12-04T16:07:40.2639723Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Parking-aplication/Parking-aplication
-2026-12-04T16:07:40.2674256Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-2026-12-04T16:07:40.2712527Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-2026-12-04T16:07:40.2973632Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-2026-12-04T16:07:40.3010179Z http.https://github.com/.extraheader
-2026-12-04T16:07:40.3022754Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-2026-12-04T16:07:40.3047407Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-2026-12-04T16:07:40.3317225Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-12-04T16:07:40.3349794Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-04T16:07:40.3715598Z Print service container logs: 3563e40d11184983ac3fba8a250351f6_postgres17_1d8c19
-2026-12-04T16:07:40.3719036Z ##[command]/usr/bin/docker logs --details 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:40.3854241Z  initdb: warning: enabling "trust" authentication for local connections
-2026-12-04T16:07:40.3854910Z  The files belonging to this database system will be owned by user "postgres".
-2026-12-04T16:07:40.3855922Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
-2026-12-04T16:07:40.3857089Z  2026-12-04 16:07:08.451 UTC [1] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-2026-12-04T16:07:40.3857983Z  2026-12-04 16:07:08.451 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
-2026-12-04T16:07:40.3858631Z  2026-12-04 16:07:08.451 UTC [1] LOG:  listening on IPv6 address "::", port 5432
-2026-12-04T16:07:40.3859272Z  2026-12-04 16:07:08.452 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-2026-12-04T16:07:40.3859963Z  2026-12-04 16:07:08.455 UTC [64] LOG:  database system was shut down at 2026-12-04 16:07:08 UTC
-2026-12-04T16:07:40.3860585Z  2026-12-04 16:07:08.459 UTC [1] LOG:  database system is ready to accept connections
-2026-12-04T16:07:40.3861295Z  2026-12-04 16:07:22.362 UTC [87] ERROR:  duplicate key value violates unique constraint "pouzivatel_email_key"
-2026-12-04T16:07:40.3862030Z  2026-12-04 16:07:22.362 UTC [87] DETAIL:  Key (email)=(1@example.invalid) already exists.
-2026-12-04T16:07:40.3863130Z  2026-12-04 16:07:22.362 UTC [87] STATEMENT:  INSERT INTO pouzivatel (meno, email, telefon, heslo_hash) VALUES ('TEST','1@example.invalid','TEST','scrypt:32768:8:1$InjCwl8pc8uSC57z$73d49764985f0c7338f7423b0983b5f28c4fd8166b1e7cea01079ed5e944358d6e133f2d16d8bdf8304590cba80d1712b352923e78b93d6d6af86e39c75a83ee') RETURNING id
-2026-12-04T16:07:40.3864181Z  2026-12-04 16:07:31.418 UTC [84] ERROR:  Disabling slot would invalidate booked capacity
-2026-12-04T16:07:40.3864642Z  2026-12-04 16:07:31.418 UTC [84] CONTEXT:  PL/pgSQL function protect_capacity_configuration() line 9 at RAISE
-2026-12-04T16:07:40.3865114Z  2026-12-04 16:07:31.418 UTC [84] STATEMENT:  UPDATE parkovacie_miesto SET aktivne=false WHERE id=2
-2026-12-04T16:07:40.3865520Z  2026-12-04 16:07:33.077 UTC [84] ERROR:  Wallet changes require ledger movement
-2026-12-04T16:07:40.3865897Z  2026-12-04 16:07:33.077 UTC [84] CONTEXT:  PL/pgSQL function protect_wallet() line 3 at RAISE
-2026-12-04T16:07:40.3866942Z  2026-12-04 16:07:33.077 UTC [84] STATEMENT:  UPDATE wallet SET balance=99
-2026-12-04T16:07:40.3867501Z  2026-12-04 16:07:33.078 UTC [84] ERROR:  Zaznam simulovanej platby je nemenny
-2026-12-04T16:07:40.3868100Z  2026-12-04 16:07:33.078 UTC [84] CONTEXT:  PL/pgSQL function chran_platbu() line 3 at RAISE
-2026-12-04T16:07:40.3868694Z  2026-12-04 16:07:33.078 UTC [84] STATEMENT:  DELETE FROM credit_movement
-2026-12-04T16:07:40.3869214Z  2026-12-04 16:07:33.078 UTC [84] ERROR:  Zaznam simulovanej platby je nemenny
-2026-12-04T16:07:40.3869796Z  2026-12-04 16:07:33.078 UTC [84] CONTEXT:  PL/pgSQL function chran_platbu() line 3 at RAISE
-2026-12-04T16:07:40.3870294Z  2026-12-04 16:07:33.078 UTC [84] STATEMENT:  UPDATE credit_movement SET amount=99
-2026-12-04T16:07:40.3870689Z  2026-12-04 16:07:33.319 UTC [84] ERROR:  Tariff bands must cover 0..100 without gaps or overlaps
-2026-12-04T16:07:40.3871115Z  2026-12-04 16:07:33.319 UTC [84] CONTEXT:  PL/pgSQL function validate_tariff_bands() line 8 at RAISE
-2026-12-04T16:07:40.3872067Z  2026-12-04 16:07:33.319 UTC [84] STATEMENT:  INSERT INTO tariff_version(tarifa_id,rate,bands) VALUES(1,3,'[{"from": 0, "to": 50, "factor": 1}, {"from": 51, "to": 100, "factor": 1}]')
-2026-12-04T16:07:40.3873059Z  2026-12-04 16:07:33.319 UTC [84] ERROR:  Tariff bands must cover 0..100 without gaps or overlaps
-2026-12-04T16:07:40.3873859Z  2026-12-04 16:07:33.319 UTC [84] CONTEXT:  PL/pgSQL function validate_tariff_bands() line 8 at RAISE
-2026-12-04T16:07:40.3874466Z  2026-12-04 16:07:33.319 UTC [84] STATEMENT:  INSERT INTO tariff_version(tarifa_id,rate,bands) VALUES(1,3,'[{"from": 0, "to": 60, "factor": 1}, {"from": 50, "to": 100, "factor": 1}]')
-2026-12-04T16:07:40.3875037Z  2026-12-04 16:07:33.320 UTC [84] ERROR:  Tariff bands must cover 0..100 without gaps or overlaps
-2026-12-04T16:07:40.3875461Z  2026-12-04 16:07:33.320 UTC [84] CONTEXT:  PL/pgSQL function validate_tariff_bands() line 8 at RAISE
-2026-12-04T16:07:40.3876024Z  2026-12-04 16:07:33.320 UTC [84] STATEMENT:  INSERT INTO tariff_version(tarifa_id,rate,bands) VALUES(1,3,'[{"from": 0, "to": 100, "factor": 0}]')
-2026-12-04T16:07:40.3876515Z  2026-12-04 16:07:35.421 UTC [84] ERROR:  Immutable financial snapshot
-2026-12-04T16:07:40.3876884Z  2026-12-04 16:07:35.421 UTC [84] CONTEXT:  PL/pgSQL function chran_rezervaciu() line 6 at RAISE
-2026-12-04T16:07:40.3877282Z  2026-12-04 16:07:35.421 UTC [84] STATEMENT:  UPDATE rezervacia SET cena=99 WHERE id=1
-2026-12-04T16:07:40.3877639Z  2026-12-04 16:07:35.421 UTC [84] ERROR:  Zaznam simulovanej platby je nemenny
-2026-12-04T16:07:40.3878006Z  2026-12-04 16:07:35.421 UTC [84] CONTEXT:  PL/pgSQL function chran_platbu() line 3 at RAISE
-2026-12-04T16:07:40.3878389Z  2026-12-04 16:07:35.421 UTC [84] STATEMENT:  DELETE FROM platba WHERE rezervacia_id=1
-2026-12-04T16:07:40.3878736Z  2026-12-04 16:07:35.422 UTC [84] ERROR:  Zaznam simulovanej platby je nemenny
-2026-12-04T16:07:40.3879086Z  2026-12-04 16:07:35.422 UTC [84] CONTEXT:  PL/pgSQL function chran_platbu() line 3 at RAISE
-2026-12-04T16:07:40.3879545Z  2026-12-04 16:07:35.422 UTC [84] STATEMENT:  UPDATE tariff_version SET rate=99
-2026-12-04T16:07:40.3879976Z  2026-12-04 16:07:35.422 UTC [84] ERROR:  Invalid state transition
-2026-12-04T16:07:40.3880425Z  2026-12-04 16:07:35.422 UTC [84] CONTEXT:  PL/pgSQL function chran_rezervaciu() line 8 at RAISE
-2026-12-04T16:07:40.3881106Z  2026-12-04 16:07:35.422 UTC [84] STATEMENT:  UPDATE rezervacia SET stav='ukoncena' WHERE id=1
-2026-12-04T16:07:40.3881704Z  2026-12-04 16:07:35.423 UTC [84] ERROR:  Vehicle overlap
-2026-12-04T16:07:40.3882257Z  2026-12-04 16:07:35.423 UTC [84] CONTEXT:  PL/pgSQL function cross_capacity_guard() line 19 at RAISE
-2026-12-04T16:07:40.3883655Z  2026-12-04 16:07:35.423 UTC [84] STATEMENT:  INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav,formula_version,tariff_version_id,coefficient,occupancy,quote_expires_at) SELECT '4948b50b-ebd3-4d0c-902d-d6061d389e1a',vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav,formula_version,tariff_version_id,coefficient,occupancy,quote_expires_at FROM rezervacia WHERE id=1
-2026-12-04T16:07:40.3885130Z  2026-12-04 16:07:35.424 UTC [84] ERROR:  Reservation/payment mismatch
-2026-12-04T16:07:40.3885661Z  2026-12-04 16:07:35.424 UTC [84] CONTEXT:  PL/pgSQL function over_platbu() line 9 at RAISE
-2026-12-04T16:07:40.3886140Z  2026-12-04 16:07:35.424 UTC [84] STATEMENT:  COMMIT
-2026-12-04T16:07:40.3886588Z  2026-12-04 16:07:35.652 UTC [84] WARNING:  there is already a transaction in progress
-2026-12-04T16:07:40.3887046Z  2026-12-04 16:07:35.685 UTC [84] WARNING:  there is no transaction in progress
-2026-12-04T16:07:40.3887605Z  2026-12-04 16:07:35.695 UTC [373] ERROR:  Normalized duplicates: run python manage.py duplicates and resolve explicitly
-2026-12-04T16:07:40.3888236Z  2026-12-04 16:07:35.695 UTC [373] CONTEXT:  PL/pgSQL function inline_code_block line 4 at RAISE
-2026-12-04T16:07:40.3888814Z  2026-12-04 16:07:35.695 UTC [373] STATEMENT:  -- Existing identities and financial history are preserved.
-2026-12-04T16:07:40.3899159Z  	DO $$ BEGIN
-2026-12-04T16:07:40.3899515Z  	 IF EXISTS (SELECT 1 FROM pouzivatel GROUP BY lower(trim(email)) HAVING count(*)>1)
-2026-12-04T16:07:40.3900024Z  	 OR EXISTS (SELECT 1 FROM vozidlo GROUP BY upper(regexp_replace(evc,'\s','','g')) HAVING count(*)>1) THEN
-2026-12-04T16:07:40.3900758Z  	 RAISE EXCEPTION 'Normalized duplicates: run python manage.py duplicates and resolve explicitly'; END IF;
-2026-12-04T16:07:40.3901144Z  	END $$;
-2026-12-04T16:07:40.3901520Z  	UPDATE pouzivatel SET email=lower(trim(email));
-2026-12-04T16:07:40.3901846Z  	UPDATE vozidlo SET evc=upper(regexp_replace(evc,'\s','','g'));
-2026-12-04T16:07:40.3902203Z  	CREATE UNIQUE INDEX email_normalized ON pouzivatel(lower(trim(email)));
-2026-12-04T16:07:40.3902599Z  	CREATE UNIQUE INDEX evc_normalized ON vozidlo(upper(regexp_replace(evc,'\s','','g')));
-2026-12-04T16:07:40.3903067Z  	ALTER TABLE pouzivatel ADD COLUMN rola text NOT NULL DEFAULT 'user' CHECK(rola IN ('user','admin')),
-2026-12-04T16:07:40.3903575Z  	 ADD COLUMN aktivny boolean NOT NULL DEFAULT false, ADD COLUMN failures integer NOT NULL DEFAULT 0,
-2026-12-04T16:07:40.3903945Z  	 ADD COLUMN locked_until timestamptz;
-2026-12-04T16:07:40.3904241Z  	ALTER TABLE vozidlo ADD COLUMN aktivne boolean NOT NULL DEFAULT true;
-2026-12-04T16:07:40.3904673Z  	CREATE TABLE activation(token_hash text PRIMARY KEY, user_id integer NOT NULL REFERENCES pouzivatel,
-2026-12-04T16:07:40.3905076Z  	 expires_at timestamptz NOT NULL, used_at timestamptz);
-2026-12-04T16:07:40.3905453Z  	CREATE TABLE outbox(id bigserial PRIMARY KEY,user_id integer NOT NULL REFERENCES pouzivatel,
-2026-12-04T16:07:40.3905926Z  	 kind text NOT NULL, body text NOT NULL, event_key text, created_at timestamptz NOT NULL DEFAULT now(),
-2026-12-04T16:07:40.3906407Z  	 channel text NOT NULL DEFAULT 'email', simulated boolean NOT NULL DEFAULT true CHECK(simulated));
-2026-12-04T16:07:40.3906878Z  	CREATE TABLE tariff_version(id serial PRIMARY KEY, tarifa_id integer NOT NULL REFERENCES tarifa,
-2026-12-04T16:07:40.3907330Z  	 rate numeric(10,2) NOT NULL CHECK(rate>0), created_at timestamptz NOT NULL DEFAULT now());
-2026-12-04T16:07:40.3907737Z  	INSERT INTO tariff_version(tarifa_id,rate) SELECT id,cena_za_hodinu FROM tarifa;
-2026-12-04T16:07:40.3908202Z  	CREATE TABLE sensor_event(event_id uuid PRIMARY KEY, slot_id integer NOT NULL REFERENCES parkovacie_miesto,
-2026-12-04T16:07:40.3908636Z  	 occupied boolean NOT NULL, observed_at timestamptz NOT NULL);
-2026-12-04T16:07:40.3909002Z  	CREATE TABLE sensor_state(slot_id integer PRIMARY KEY REFERENCES parkovacie_miesto,
-2026-12-04T16:07:40.3909474Z  	 occupied boolean NOT NULL, observed_at timestamptz NOT NULL, event_id uuid NOT NULL REFERENCES sensor_event);
-2026-12-04T16:07:40.3909951Z  	CREATE TABLE quote(id uuid PRIMARY KEY, user_id integer NOT NULL REFERENCES pouzivatel,
-2026-12-04T16:07:40.3910419Z  	 vehicle_id integer NOT NULL REFERENCES vozidlo, slot_id integer NOT NULL REFERENCES parkovacie_miesto,
-2026-12-04T16:07:40.3911057Z  	 tariff_id integer NOT NULL REFERENCES tarifa, version_id integer NOT NULL REFERENCES tariff_version,
-2026-12-04T16:07:40.3911619Z  This user must also own the server process.
-2026-12-04T16:07:40.3911840Z  
-2026-12-04T16:07:40.3912060Z  The database cluster will be initialized with locale "en_US.utf8".
-2026-12-04T16:07:40.3912391Z  The default database encoding has accordingly been set to "UTF8".
-2026-12-04T16:07:40.3912727Z  The default text search configuration will be set to "english".
-2026-12-04T16:07:40.3912981Z  
-2026-12-04T16:07:40.3913140Z  Data page checksums are disabled.
-2026-12-04T16:07:40.3913336Z  
-2026-12-04T16:07:40.3913567Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
-2026-12-04T16:07:40.3913865Z  creating subdirectories ... ok
-2026-12-04T16:07:40.3914113Z  selecting dynamic shared memory implementation ... posix
-2026-12-04T16:07:40.3914391Z  selecting default "max_connections" ... 100
-2026-12-04T16:07:40.3914627Z  selecting default "shared_buffers" ... 128MB
-2026-12-04T16:07:40.3914880Z  selecting default time zone ... Etc/UTC
-2026-12-04T16:07:40.3915103Z  creating configuration files ... ok
-2026-12-04T16:07:40.3915321Z  running bootstrap script ... ok
-2026-12-04T16:07:40.3915550Z  performing post-bootstrap initialization ... ok
-2026-12-04T16:07:40.3915796Z  syncing data to disk ... ok
-2026-12-04T16:07:40.3915976Z  
-2026-12-04T16:07:40.3916115Z  
-2026-12-04T16:07:40.3916415Z  Success. You can now start the database server using:
-2026-12-04T16:07:40.3916652Z  
-2026-12-04T16:07:40.3916842Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
-2026-12-04T16:07:40.3917071Z  
-2026-12-04T16:07:40.3917556Z  waiting for server to start....2026-12-04 16:07:08.141 UTC [48] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-2026-12-04T16:07:40.3918196Z  2026-12-04 16:07:08.142 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-2026-12-04T16:07:40.3918628Z  2026-12-04 16:07:08.144 UTC [51] LOG:  database system was shut down at 2026-12-04 16:07:07 UTC
-2026-12-04T16:07:40.3919005Z  2026-12-04 16:07:08.147 UTC [48] LOG:  database system is ready to accept connections
-2026-12-04T16:07:40.3919285Z   done
-2026-12-04T16:07:40.3919436Z  server started
-2026-12-04T16:07:40.3919603Z  CREATE DATABASE
-2026-12-04T16:07:40.3919764Z  
-2026-12-04T16:07:40.3919897Z  
-2026-12-04T16:07:40.3920146Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
-2026-12-04T16:07:40.3920441Z  
-2026-12-04T16:07:40.3920716Z  waiting for server to shut down...2026-12-04 16:07:08.332 UTC [48] LOG:  received fast shutdown request
-2026-12-04T16:07:40.3921117Z  .2026-12-04 16:07:08.333 UTC [48] LOG:  aborting any active transactions
-2026-12-04T16:07:40.3921721Z  2026-12-04 16:07:08.334 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
-2026-12-04T16:07:40.3922130Z  2026-12-04 16:07:08.334 UTC [49] LOG:  shutting down
-2026-12-04T16:07:40.3922429Z  2026-12-04 16:07:08.335 UTC [49] LOG:  checkpoint starting: shutdown immediate
-2026-12-04T16:07:40.3923235Z  2026-12-04 16:07:08.423 UTC [49] LOG:  checkpoint complete: wrote 934 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.085 s, sync=0.003 s, total=0.089 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4329 kB, estimate=4329 kB; lsn=0/193BDE8, redo lsn=0/193BDE8
-2026-12-04T16:07:40.3924050Z  2026-12-04 16:07:08.429 UTC [48] LOG:  database system is shut down
-2026-12-04T16:07:40.3924314Z   done
-2026-12-04T16:07:40.3924463Z  server stopped
-2026-12-04T16:07:40.3924619Z  
-2026-12-04T16:07:40.3924806Z  PostgreSQL init process complete; ready for start up.
-2026-12-04T16:07:40.3925053Z  
-2026-12-04T16:07:40.3925354Z  	 starts_at timestamptz NOT NULL, ends_at timestamptz NOT NULL, rate numeric(10,2) NOT NULL,
-2026-12-04T16:07:40.3925813Z  	 coefficient numeric(4,2) NOT NULL, occupancy numeric NOT NULL CHECK(occupancy BETWEEN 0 AND 100),
-2026-12-04T16:07:40.3926379Z  	 amount numeric(10,2) NOT NULL CHECK(amount>0), expires_at timestamptz NOT NULL,
-2026-12-04T16:07:40.3926878Z  	 immediate boolean NOT NULL DEFAULT false, CHECK(ends_at-starts_at BETWEEN interval '30 minutes' AND interval '7 days'));
-2026-12-04T16:07:40.3927496Z  	CREATE TABLE capacity_hold(quote_id uuid PRIMARY KEY REFERENCES quote, slot_id integer NOT NULL REFERENCES parkovacie_miesto,
-2026-12-04T16:07:40.3928095Z  	 vehicle_id integer NOT NULL REFERENCES vozidlo, starts_at timestamptz NOT NULL, ends_at timestamptz NOT NULL,
-2026-12-04T16:07:40.3928553Z  	 expires_at timestamptz NOT NULL, active boolean NOT NULL DEFAULT true,
-2026-12-04T16:07:40.3928961Z  	 EXCLUDE USING gist(slot_id WITH =, tstzrange(starts_at,ends_at,'[)') WITH &&) WHERE(active),
-2026-12-04T16:07:40.3929416Z  	 EXCLUDE USING gist(vehicle_id WITH =, tstzrange(starts_at,ends_at,'[)') WITH &&) WHERE(active));
-2026-12-04T16:07:40.3929846Z  	ALTER TABLE rezervacia ADD COLUMN formula_version integer NOT NULL DEFAULT 1,
-2026-12-04T16:07:40.3930302Z  	 ADD COLUMN tariff_version_id integer REFERENCES tariff_version, ADD COLUMN coefficient numeric(4,2),
-2026-12-04T16:07:40.3930742Z  	 ADD COLUMN occupancy numeric, ADD COLUMN quote_expires_at timestamptz,
-2026-12-04T16:07:40.3931092Z  	 ADD COLUMN entry_at timestamptz, ADD COLUMN exit_at timestamptz;
-2026-12-04T16:07:40.3931653Z  	-- Discover names instead of relying on autogenerated CHECK numbering.
-2026-12-04T16:07:40.3932055Z  	DO $$ DECLARE c record; BEGIN
-2026-12-04T16:07:40.3932387Z  	 FOR c IN SELECT conname FROM pg_constraint WHERE conrelid='rezervacia'::regclass AND contype='c'
-2026-12-04T16:07:40.3932846Z  	 AND (pg_get_constraintdef(oid) LIKE '%stav%' OR pg_get_constraintdef(oid) LIKE '%ceil%') LOOP
-2026-12-04T16:07:40.3933273Z  	 EXECUTE format('ALTER TABLE rezervacia DROP CONSTRAINT %I',c.conname); END LOOP;
-2026-12-04T16:07:40.3933723Z  	 FOR c IN SELECT conname FROM pg_constraint WHERE conrelid='rezervacia'::regclass AND contype='x' LOOP
-2026-12-04T16:07:40.3934166Z  	 EXECUTE format('ALTER TABLE rezervacia DROP CONSTRAINT %I',c.conname); END LOOP;
-2026-12-04T16:07:40.3934458Z  	END $$;
-2026-12-04T16:07:40.3934872Z  	ALTER TABLE rezervacia ADD CONSTRAINT reservation_states CHECK(stav IN ('potvrdena','zamietnuta','zrusena','prebieha','ukoncena','prepadnuta')),
-2026-12-04T16:07:40.3935545Z  	 ADD CONSTRAINT assigned_slot CHECK((stav='zamietnuta' AND miesto_id IS NULL) OR (stav<>'zamietnuta' AND miesto_id IS NOT NULL)),
-2026-12-04T16:07:40.3936214Z  	 ADD CONSTRAINT price_formula CHECK((formula_version=1 AND cena=round(sadzba*ceil(extract(epoch FROM(koniec-zaciatok))/3600),2)) OR
-2026-12-04T16:07:40.3936869Z  	 (formula_version=2 AND tariff_version_id IS NOT NULL AND coefficient IS NOT NULL AND occupancy IS NOT NULL AND quote_expires_at IS NOT NULL AND
-2026-12-04T16:07:40.3937403Z  	 cena=round(sadzba*coefficient*extract(epoch FROM(koniec-zaciatok))/3600,2))),
-2026-12-04T16:07:40.3937951Z  	 ADD CONSTRAINT slot_overlap EXCLUDE USING gist(miesto_id WITH =,tstzrange(zaciatok,koniec,'[)') WITH &&) WHERE(stav IN ('potvrdena','prebieha')),
-2026-12-04T16:07:40.3938653Z  	 ADD CONSTRAINT vehicle_overlap EXCLUDE USING gist(vozidlo_id WITH =,tstzrange(zaciatok,koniec,'[)') WITH &&) WHERE(stav IN ('potvrdena','prebieha'));
-2026-12-04T16:07:40.3939216Z  	CREATE OR REPLACE FUNCTION over_platbu() RETURNS trigger LANGUAGE plpgsql AS $$
-2026-12-04T16:07:40.3939539Z  	DECLARE r rezervacia; p platba;
-2026-12-04T16:07:40.3939741Z  	BEGIN
-2026-12-04T16:07:40.3940040Z  	 IF TG_TABLE_NAME='rezervacia' THEN SELECT * INTO r FROM rezervacia WHERE id=COALESCE(NEW.id,OLD.id);
-2026-12-04T16:07:40.3940514Z  	 ELSE SELECT * INTO r FROM rezervacia WHERE id=COALESCE(NEW.rezervacia_id,OLD.rezervacia_id); END IF;
-2026-12-04T16:07:40.3940883Z  	 IF r.id IS NULL THEN RETURN NULL; END IF;
-2026-12-04T16:07:40.3941143Z  	 SELECT * INTO p FROM platba WHERE rezervacia_id=r.id;
-2026-12-04T16:07:40.3941711Z  	 IF p.id IS NULL OR p.suma<>r.cena OR p.stav<>(CASE WHEN r.stav='zamietnuta' THEN 'odmietnuta' ELSE 'uspesna' END)
-2026-12-04T16:07:40.3942325Z  	 THEN RAISE EXCEPTION 'Reservation/payment mismatch' USING ERRCODE='23514'; END IF;
-2026-12-04T16:07:40.3942638Z  	 RETURN NULL;
-2026-12-04T16:07:40.3942797Z  	END $$;
-2026-12-04T16:07:40.3943066Z  	CREATE OR REPLACE FUNCTION chran_rezervaciu() RETURNS trigger LANGUAGE plpgsql AS $$
-2026-12-04T16:07:40.3943374Z  	BEGIN
-2026-12-04T16:07:40.3943662Z  	 IF TG_OP='DELETE' THEN RAISE EXCEPTION 'History cannot be deleted' USING ERRCODE='23514'; END IF;
-2026-12-04T16:07:40.3944472Z  	 IF (NEW.poziadavka,NEW.tarifa_id,NEW.zaciatok,NEW.koniec,NEW.sadzba,NEW.cena,NEW.formula_version,NEW.tariff_version_id,NEW.coefficient,NEW.occupancy,NEW.quote_expires_at,NEW.miesto_id,NEW.testovaci,NEW.vytvorena)
-2026-12-04T16:07:40.3945623Z  	 IS DISTINCT FROM (OLD.poziadavka,OLD.tarifa_id,OLD.zaciatok,OLD.koniec,OLD.sadzba,OLD.cena,OLD.formula_version,OLD.tariff_version_id,OLD.coefficient,OLD.occupancy,OLD.quote_expires_at,OLD.miesto_id,OLD.testovaci,OLD.vytvorena)
-2026-12-04T16:07:40.3946427Z  	 THEN RAISE EXCEPTION 'Immutable financial snapshot' USING ERRCODE='23514'; END IF;
-2026-12-04T16:07:40.3946992Z  	 IF NEW.stav<>OLD.stav AND NOT ((OLD.stav='potvrdena' AND NEW.stav IN ('zrusena','prebieha','prepadnuta')) OR (OLD.stav='prebieha' AND NEW.stav='ukoncena'))
-2026-12-04T16:07:40.3947540Z  	 THEN RAISE EXCEPTION 'Invalid state transition' USING ERRCODE='23514'; END IF;
-2026-12-04T16:07:40.3948039Z  	 IF NEW.vozidlo_id<>OLD.vozidlo_id AND (OLD.stav<>'potvrdena' OR OLD.zaciatok<=now() OR
-2026-12-04T16:07:40.3948561Z  	 (SELECT pouzivatel_id FROM vozidlo WHERE id=NEW.vozidlo_id)<>(SELECT pouzivatel_id FROM vozidlo WHERE id=OLD.vozidlo_id))
-2026-12-04T16:07:40.3949050Z  	 THEN RAISE EXCEPTION 'Invalid vehicle replacement' USING ERRCODE='23514'; END IF;
-2026-12-04T16:07:40.3949552Z  	 IF (NEW.entry_at IS DISTINCT FROM OLD.entry_at AND NOT(OLD.entry_at IS NULL AND NEW.stav='prebieha' AND NEW.entry_at IS NOT NULL))
-2026-12-04T16:07:40.3950136Z  	 OR (NEW.exit_at IS DISTINCT FROM OLD.exit_at AND NOT(OLD.exit_at IS NULL AND NEW.stav='ukoncena' AND NEW.exit_at IS NOT NULL))
-2026-12-04T16:07:40.3950622Z  	 THEN RAISE EXCEPTION 'Invalid passage timestamps' USING ERRCODE='23514'; END IF;
-2026-12-04T16:07:40.3950928Z  	 RETURN NEW;
-2026-12-04T16:07:40.3951081Z  	END $$;
-2026-12-04T16:07:40.3951586Z  	CREATE TRIGGER immutable_tariff BEFORE UPDATE OR DELETE ON tariff_version FOR EACH ROW EXECUTE FUNCTION chran_platbu();
-2026-12-04T16:07:40.3952158Z  	CREATE TRIGGER immutable_quote BEFORE UPDATE OR DELETE ON quote FOR EACH ROW EXECUTE FUNCTION chran_platbu();
-2026-12-04T16:07:40.3952670Z  	CREATE TABLE refund(id bigserial PRIMARY KEY,payment_id integer NOT NULL UNIQUE REFERENCES platba,
-2026-12-04T16:07:40.3953192Z  	 amount numeric(10,2) NOT NULL CHECK(amount>0), status text NOT NULL CHECK(status IN ('pending','success','declined')),
-2026-12-04T16:07:40.3953609Z  	 created_at timestamptz NOT NULL DEFAULT now());
-2026-12-04T16:07:40.3953919Z  	CREATE FUNCTION guard_refund() RETURNS trigger LANGUAGE plpgsql AS $$
-2026-12-04T16:07:40.3954206Z  	DECLARE p platba; BEGIN
-2026-12-04T16:07:40.3954455Z  	 SELECT * INTO p FROM platba WHERE id=NEW.payment_id FOR UPDATE;
-2026-12-04T16:07:40.3954973Z  	 IF p.stav<>'uspesna' OR NEW.amount>p.suma OR (TG_OP='UPDATE' AND (OLD.payment_id<>NEW.payment_id OR OLD.amount<>NEW.amount OR OLD.status<>'pending'))
-2026-12-04T16:07:40.3955551Z  	 THEN RAISE EXCEPTION 'Invalid refund' USING ERRCODE='23514'; END IF; RETURN NEW;
-2026-12-04T16:07:40.3955857Z  	END $$;
-2026-12-04T16:07:40.3956175Z  	CREATE TRIGGER refund_guard BEFORE INSERT OR UPDATE ON refund FOR EACH ROW EXECUTE FUNCTION guard_refund();
-2026-12-04T16:07:40.3956689Z  	CREATE TRIGGER refund_no_delete BEFORE DELETE ON refund FOR EACH ROW EXECUTE FUNCTION chran_platbu();
-2026-12-04T16:07:40.3957213Z  	CREATE TABLE passage_event(event_id uuid PRIMARY KEY,reservation_id integer NOT NULL REFERENCES rezervacia,
-2026-12-04T16:07:40.3957834Z  	 direction text NOT NULL CHECK(direction IN ('entry','exit')), stage text NOT NULL CHECK(stage IN ('recognition','permission','opened','passage')),
-2026-12-04T16:07:40.3958605Z  	 created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(reservation_id,direction,stage));
-2026-12-04T16:07:40.3959091Z  	CREATE TABLE debt(id bigserial PRIMARY KEY,reservation_id integer NOT NULL UNIQUE REFERENCES rezervacia,
-2026-12-04T16:07:40.3959612Z  	 amount numeric(10,2) NOT NULL CHECK(amount>0),status text NOT NULL CHECK(status IN ('paid_simulated','unpaid')));
-2026-12-04T16:07:40.3960092Z  	CREATE TABLE notification_setting(user_id integer PRIMARY KEY REFERENCES pouzivatel,
-2026-12-04T16:07:40.3960594Z  	 threshold integer NOT NULL CHECK(threshold BETWEEN 0 AND 100),channel text NOT NULL CHECK(channel IN ('email','sms')),
-2026-12-04T16:07:40.3961050Z  	 metric text NOT NULL DEFAULT 'physical' CHECK(metric='physical'));
-2026-12-04T16:07:40.3961482Z  	
-2026-12-04T16:07:40.3961729Z  2026-12-04 16:07:37.723 UTC [84] WARNING:  there is already a transaction in progress
-2026-12-04T16:07:40.3962094Z  2026-12-04 16:07:37.767 UTC [84] WARNING:  there is no transaction in progress
-2026-12-04T16:07:40.3962414Z  2026-12-04 16:07:38.249 UTC [84] ERROR:  Invalid refund
-2026-12-04T16:07:40.3962745Z  2026-12-04 16:07:38.249 UTC [84] CONTEXT:  PL/pgSQL function guard_refund() line 5 at RAISE
-2026-12-04T16:07:40.3963199Z  2026-12-04 16:07:38.249 UTC [84] STATEMENT:  INSERT INTO refund(payment_id,amount,status) VALUES(1,99,'success')
-2026-12-04T16:07:40.3963814Z  2026-12-04 16:07:38.259 UTC [84] ERROR:  duplicate key value violates unique constraint "refund_payment_id_key"
-2026-12-04T16:07:40.3964245Z  2026-12-04 16:07:38.259 UTC [84] DETAIL:  Key (payment_id)=(1) already exists.
-2026-12-04T16:07:40.3964659Z  2026-12-04 16:07:38.259 UTC [84] STATEMENT:  INSERT INTO refund(payment_id,amount,status) VALUES(1,1,'success')
-2026-12-04T16:07:40.3965057Z  2026-12-04 16:07:38.990 UTC [84] ERROR:  Interval capacity exhausted
-2026-12-04T16:07:40.3965438Z  2026-12-04 16:07:38.990 UTC [84] CONTEXT:  PL/pgSQL function cross_capacity_guard() line 14 at RAISE
-2026-12-04T16:07:40.3966398Z  2026-12-04 16:07:38.990 UTC [84] STATEMENT:  INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav) VALUES('eda254ee-a7be-41f9-8a66-acaf7fc93267',3,NULL,1,'2026-12-04T18:07:38.860564+00:00'::timestamptz,'2026-12-04T20:07:38.860564+00:00'::timestamptz,2.50,5,'potvrdena')
-2026-12-04T16:07:40.3972093Z Stop and remove container: 3563e40d11184983ac3fba8a250351f6_postgres17_1d8c19
-2026-12-04T16:07:40.3976061Z ##[command]/usr/bin/docker rm --force 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:41.2518805Z 833ce7853d377908459d0d58db5f07945815a355b05ddba4d318f4207a515517
-2026-12-04T16:07:41.2550136Z Remove container network: github_network_4ce2c7a2b13a4cd5b1db66b309281fe4
-2026-12-04T16:07:41.2554142Z ##[command]/usr/bin/docker network rm github_network_4ce2c7a2b13a4cd5b1db66b309281fe4
-2026-12-04T16:07:41.3093500Z github_network_4ce2c7a2b13a4cd5b1db66b309281fe4
-2026-12-04T16:07:41.3160447Z Cleaning up orphan processes
-2026-12-04T16:07:41.3553505Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+﻿2026-12-04T16:22:48.3215534Z Current runner version: '2.338.2'
+2026-12-04T16:22:48.3245597Z ##[group]Runner Image Provisioner
+2026-12-04T16:22:48.3246837Z Hosted Compute Agent
+2026-12-04T16:22:48.3247671Z Version: 20261111.635
+2026-12-04T16:22:48.3248456Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T16:22:48.3249325Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T16:22:48.3250305Z Worker ID: {74e41c1f-dc0c-49b9-97b7-fd3aff484b48}
+2026-12-04T16:22:48.3251420Z Region: eastus2
+2026-12-04T16:22:48.3252165Z Cloud: Azure
+2026-12-04T16:22:48.3252880Z ##[endgroup]
+2026-12-04T16:22:48.3254485Z ##[group]Operating System
+2026-12-04T16:22:48.3255390Z Ubuntu
+2026-12-04T16:22:48.3256070Z 26.04.1
+2026-12-04T16:22:48.3256772Z LTS
+2026-12-04T16:22:48.3257432Z ##[endgroup]
+2026-12-04T16:22:48.3258133Z ##[group]Runner Image
+2026-12-04T16:22:48.3258981Z Image: ubuntu-26.04
+2026-12-04T16:22:48.3259727Z Version: 20261129.15.1
+2026-12-04T16:22:48.3262194Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T16:22:48.3264263Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T16:22:48.3265606Z ##[endgroup]
+2026-12-04T16:22:48.3267135Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T16:22:48.3269528Z Contents: read
+2026-12-04T16:22:48.3270301Z Metadata: read
+2026-12-04T16:22:48.3271253Z Packages: read
+2026-12-04T16:22:48.3271986Z ##[endgroup]
+2026-12-04T16:22:48.3274195Z Secret source: Actions
+2026-12-04T16:22:48.3275422Z Cache mode: write
+2026-12-04T16:22:48.3276551Z Prepare workflow directory
+2026-12-04T16:22:48.4148689Z Prepare all required actions
+2026-12-04T16:22:48.4191946Z Getting action download info
+2026-12-04T16:22:48.6175075Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T16:22:48.6938000Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-04T16:22:48.9064833Z Complete job name: test
+2026-12-04T16:22:48.9565818Z ##[group]Checking docker version
+2026-12-04T16:22:48.9576599Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+2026-12-04T16:22:49.0821431Z '1.54'
+2026-12-04T16:22:49.0838674Z Docker daemon API version: '1.54'
+2026-12-04T16:22:49.0839334Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+2026-12-04T16:22:49.1015266Z '1.54'
+2026-12-04T16:22:49.1034165Z Docker client API version: '1.54'
+2026-12-04T16:22:49.1039900Z ##[endgroup]
+2026-12-04T16:22:49.1042491Z ##[group]Clean up resources from previous jobs
+2026-12-04T16:22:49.1047230Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=a93863"
+2026-12-04T16:22:49.1225446Z ##[command]/usr/bin/docker network prune --force --filter "label=a93863"
+2026-12-04T16:22:49.1366021Z ##[endgroup]
+2026-12-04T16:22:49.1366473Z ##[group]Create local container network
+2026-12-04T16:22:49.1375559Z ##[command]/usr/bin/docker network create --label a93863 github_network_65ce4a1cd7e74dc28eb661488db58456
+2026-12-04T16:22:49.1812681Z 26bf53f7fbb346e05622524b91c041721dad6a015c2df6051ae7d4029f2dc1c2
+2026-12-04T16:22:49.1834256Z ##[endgroup]
+2026-12-04T16:22:49.1856794Z ##[group]Starting postgres service container
+2026-12-04T16:22:49.1875305Z ##[command]/usr/bin/docker pull postgres:17
+2026-12-04T16:22:49.5042018Z 17: Pulling from library/postgres
+2026-12-04T16:22:49.7504314Z a7589d02dec6: Pulling fs layer
+2026-12-04T16:22:49.7505578Z c5d30bae042e: Pulling fs layer
+2026-12-04T16:22:49.7510233Z 40748add9f4f: Pulling fs layer
+2026-12-04T16:22:49.7511670Z 7bc04a78df3b: Pulling fs layer
+2026-12-04T16:22:49.7512841Z 09a41098055b: Pulling fs layer
+2026-12-04T16:22:49.7513807Z cab0e189e71d: Pulling fs layer
+2026-12-04T16:22:49.7514809Z 5560a5ec5caf: Pulling fs layer
+2026-12-04T16:22:49.7515929Z 2149995cda83: Pulling fs layer
+2026-12-04T16:22:49.7516631Z 56af9fffdfa1: Pulling fs layer
+2026-12-04T16:22:49.7517278Z 9c65968cf2ec: Pulling fs layer
+2026-12-04T16:22:49.7517917Z bc01b986a545: Pulling fs layer
+2026-12-04T16:22:49.7518619Z 41741ad8f18b: Pulling fs layer
+2026-12-04T16:22:49.7519696Z 6c01c7b031f6: Pulling fs layer
+2026-12-04T16:22:49.9038065Z 41741ad8f18b: Download complete
+2026-12-04T16:22:49.9039573Z a7589d02dec6: Download complete
+2026-12-04T16:22:49.9040849Z c5d30bae042e: Download complete
+2026-12-04T16:22:49.9043899Z 7bc04a78df3b: Download complete
+2026-12-04T16:22:49.9048319Z 56af9fffdfa1: Download complete
+2026-12-04T16:22:49.9052021Z 9c65968cf2ec: Download complete
+2026-12-04T16:22:49.9055166Z 6c01c7b031f6: Download complete
+2026-12-04T16:22:49.9056890Z 66b88252486e: Download complete
+2026-12-04T16:22:50.0037780Z 2149995cda83: Download complete
+2026-12-04T16:22:50.0039406Z 817f3e423ed6: Download complete
+2026-12-04T16:22:50.0041865Z 09a41098055b: Download complete
+2026-12-04T16:22:50.0045391Z cab0e189e71d: Download complete
+2026-12-04T16:22:50.0051051Z 5560a5ec5caf: Download complete
+2026-12-04T16:22:50.2065923Z 40748add9f4f: Download complete
+2026-12-04T16:22:50.9031636Z bc01b986a545: Download complete
+2026-12-04T16:22:50.9079664Z c5d30bae042e: Pull complete
+2026-12-04T16:22:50.9163944Z 40748add9f4f: Pull complete
+2026-12-04T16:22:51.0112058Z 09a41098055b: Pull complete
+2026-12-04T16:22:51.1136460Z cab0e189e71d: Pull complete
+2026-12-04T16:22:51.2089514Z 2149995cda83: Pull complete
+2026-12-04T16:22:51.2099576Z 5560a5ec5caf: Pull complete
+2026-12-04T16:22:51.3057620Z 7bc04a78df3b: Pull complete
+2026-12-04T16:22:51.4099132Z 9c65968cf2ec: Pull complete
+2026-12-04T16:22:53.0075114Z 56af9fffdfa1: Pull complete
+2026-12-04T16:22:53.0110919Z bc01b986a545: Pull complete
+2026-12-04T16:22:53.0359805Z 41741ad8f18b: Pull complete
+2026-12-04T16:22:53.0380618Z a7589d02dec6: Pull complete
+2026-12-04T16:22:53.0396607Z 6c01c7b031f6: Pull complete
+2026-12-04T16:22:53.0397785Z Digest: sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+2026-12-04T16:22:53.0398865Z Status: Downloaded newer image for postgres:17
+2026-12-04T16:22:53.0404154Z docker.io/library/postgres:17
+2026-12-04T16:22:53.0480327Z ##[command]/usr/bin/docker create --name 79813600fedd449db36f92a636f2ad0a_postgres17_74041e --label a93863 --network github_network_65ce4a1cd7e74dc28eb661488db58456 --network-alias postgres -p 5432:5432 --health-cmd "pg_isready -U parking -d parking_ci_test" --health-interval 5s --health-timeout 5s --health-retries 10 -e "POSTGRES_USER=parking" -e "POSTGRES_PASSWORD=ci-only" -e "POSTGRES_DB=parking_ci_test" -e GITHUB_ACTIONS=true -e CI=true postgres:17
+2026-12-04T16:22:58.4308237Z 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:22:58.4334537Z ##[command]/usr/bin/docker start 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:22:58.6550377Z 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:22:58.6581753Z ##[command]/usr/bin/docker ps --all --filter id=4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+2026-12-04T16:22:58.6842507Z 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9 Up Less than a second (health: starting)
+2026-12-04T16:22:58.6868463Z ##[command]/usr/bin/docker port 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:22:58.7010343Z 5432/tcp -> 0.0.0.0:5432
+2026-12-04T16:22:58.7011547Z 5432/tcp -> [::]:5432
+2026-12-04T16:22:58.7064719Z ##[endgroup]
+2026-12-04T16:22:58.7072172Z ##[group]Waiting for all services to be ready
+2026-12-04T16:22:58.7083085Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:22:58.7465015Z starting
+2026-12-04T16:22:58.7502285Z postgres service is starting, waiting 2 seconds before checking again.
+2026-12-04T16:23:00.7510139Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:23:00.7657822Z starting
+2026-12-04T16:23:00.7672662Z postgres service is starting, waiting 3 seconds before checking again.
+2026-12-04T16:23:04.6123583Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:23:04.6252558Z healthy
+2026-12-04T16:23:04.6277229Z postgres service is healthy.
+2026-12-04T16:23:04.6277868Z ##[endgroup]
+2026-12-04T16:23:04.6525657Z ##[group]Run actions/checkout@v4
+2026-12-04T16:23:04.6526403Z with:
+2026-12-04T16:23:04.6526605Z   repository: Zephear/Parking-aplication
+2026-12-04T16:23:04.6528836Z   token: ***
+2026-12-04T16:23:04.6529014Z   ssh-strict: true
+2026-12-04T16:23:04.6529190Z   ssh-user: git
+2026-12-04T16:23:04.6529367Z   persist-credentials: true
+2026-12-04T16:23:04.6529568Z   clean: true
+2026-12-04T16:23:04.6529759Z   sparse-checkout-cone-mode: true
+2026-12-04T16:23:04.6529972Z   fetch-depth: 1
+2026-12-04T16:23:04.6530140Z   fetch-tags: false
+2026-12-04T16:23:04.6530317Z   show-progress: true
+2026-12-04T16:23:04.6530641Z   lfs: false
+2026-12-04T16:23:04.6530796Z   submodules: false
+2026-12-04T16:23:04.6530965Z   set-safe-directory: true
+2026-12-04T16:23:04.6531162Z   allow-unsafe-pr-checkout: false
+2026-12-04T16:23:04.6531554Z env:
+2026-12-04T16:23:04.6531940Z   TEST_DATABASE_URL: ***localhost:5432/parking_ci_test
+2026-12-04T16:23:04.6532218Z   SECRET_KEY: ci-only-secret-key-000000000000000000
+2026-12-04T16:23:04.6532510Z ##[endgroup]
+2026-12-04T16:23:04.9444018Z Syncing repository: Zephear/Parking-aplication
+2026-12-04T16:23:04.9445592Z ##[group]Getting Git version info
+2026-12-04T16:23:04.9446135Z Working directory is '/home/runner/work/Parking-aplication/Parking-aplication'
+2026-12-04T16:23:04.9446989Z [command]/usr/bin/git version
+2026-12-04T16:23:04.9447315Z git version 2.56.1
+2026-12-04T16:23:04.9448368Z ##[endgroup]
+2026-12-04T16:23:04.9452720Z Temporarily overriding HOME='/home/runner/work/_temp/67387000-d221-44f4-8696-8fd7126aec77' before making global git config changes
+2026-12-04T16:23:04.9453745Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T16:23:04.9454637Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Parking-aplication/Parking-aplication
+2026-12-04T16:23:04.9487563Z Deleting the contents of '/home/runner/work/Parking-aplication/Parking-aplication'
+2026-12-04T16:23:04.9490922Z ##[group]Initializing the repository
+2026-12-04T16:23:04.9494839Z [command]/usr/bin/git init /home/runner/work/Parking-aplication/Parking-aplication
+2026-12-04T16:23:04.9596959Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T16:23:04.9597700Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T16:23:04.9598362Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T16:23:04.9598866Z hint: call:
+2026-12-04T16:23:04.9599101Z hint:
+2026-12-04T16:23:04.9599482Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T16:23:04.9599920Z hint:
+2026-12-04T16:23:04.9600284Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T16:23:04.9601043Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T16:23:04.9601540Z hint:
+2026-12-04T16:23:04.9601796Z hint: 	git branch -m <name>
+2026-12-04T16:23:04.9602082Z hint:
+2026-12-04T16:23:04.9602499Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T16:23:04.9608380Z Initialized empty Git repository in /home/runner/work/Parking-aplication/Parking-aplication/.git/
+2026-12-04T16:23:04.9619571Z [command]/usr/bin/git remote add origin https://github.com/Zephear/Parking-aplication
+2026-12-04T16:23:04.9676425Z ##[endgroup]
+2026-12-04T16:23:04.9677094Z ##[group]Disabling automatic garbage collection
+2026-12-04T16:23:04.9679053Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T16:23:04.9714704Z ##[endgroup]
+2026-12-04T16:23:04.9715352Z ##[group]Setting up auth
+2026-12-04T16:23:04.9720861Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:23:04.9758108Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T16:23:05.0199674Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:23:05.0231242Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T16:23:05.0483088Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:23:05.0515186Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T16:23:05.0762911Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T16:23:05.0800341Z ##[endgroup]
+2026-12-04T16:23:05.0800960Z ##[group]Fetching the repository
+2026-12-04T16:23:05.0808062Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +36387e3d8a000a7e08c50348eff6fc3f3700ea22:refs/remotes/origin/codex/w3-defense
+2026-12-04T16:23:05.4662925Z From https://github.com/Zephear/Parking-aplication
+2026-12-04T16:23:05.4663572Z  * [new ref]         36387e3d8a000a7e08c50348eff6fc3f3700ea22 -> origin/codex/w3-defense
+2026-12-04T16:23:05.4667589Z ##[endgroup]
+2026-12-04T16:23:05.4668238Z ##[group]Determining the checkout info
+2026-12-04T16:23:05.4670199Z ##[endgroup]
+2026-12-04T16:23:05.4676325Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T16:23:05.4727480Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T16:23:05.4754151Z ##[group]Checking out the ref
+2026-12-04T16:23:05.4764230Z [command]/usr/bin/git checkout --progress --force -B codex/w3-defense refs/remotes/origin/codex/w3-defense
+2026-12-04T16:23:05.5054416Z Switched to a new branch 'codex/w3-defense'
+2026-12-04T16:23:05.5057761Z branch 'codex/w3-defense' set up to track 'origin/codex/w3-defense'.
+2026-12-04T16:23:05.5064437Z ##[endgroup]
+2026-12-04T16:23:05.5124363Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T16:23:05.5136860Z 36387e3d8a000a7e08c50348eff6fc3f3700ea22
+2026-12-04T16:23:05.5366790Z ##[group]Run actions/setup-python@v5
+2026-12-04T16:23:05.5367031Z with:
+2026-12-04T16:23:05.5367197Z   python-version: 3.12
+2026-12-04T16:23:05.5367382Z   check-latest: false
+2026-12-04T16:23:05.5369480Z   token: ***
+2026-12-04T16:23:05.5369658Z   update-environment: true
+2026-12-04T16:23:05.5369856Z   allow-prereleases: false
+2026-12-04T16:23:05.5370039Z   freethreaded: false
+2026-12-04T16:23:05.5370207Z env:
+2026-12-04T16:23:05.5370703Z   TEST_DATABASE_URL: ***localhost:5432/parking_ci_test
+2026-12-04T16:23:05.5370995Z   SECRET_KEY: ci-only-secret-key-000000000000000000
+2026-12-04T16:23:05.5371249Z ##[endgroup]
+2026-12-04T16:23:05.6606890Z ##[group]Installed versions
+2026-12-04T16:23:05.6695823Z (node:2585) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T16:23:05.6696618Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T16:23:05.6697249Z Successfully set up CPython (3.12.16)
+2026-12-04T16:23:05.6697649Z ##[endgroup]
+2026-12-04T16:23:05.6847969Z ##[group]Run pip install -r requirements.txt
+2026-12-04T16:23:05.6848327Z [36;1mpip install -r requirements.txt[0m
+2026-12-04T16:23:05.6895174Z shell: /usr/bin/bash -e {0}
+2026-12-04T16:23:05.6895403Z env:
+2026-12-04T16:23:05.6895891Z   TEST_DATABASE_URL: ***localhost:5432/parking_ci_test
+2026-12-04T16:23:05.6896193Z   SECRET_KEY: ci-only-secret-key-000000000000000000
+2026-12-04T16:23:05.6896500Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:23:05.6896852Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T16:23:05.6897385Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:23:05.6897694Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:23:05.6897994Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:23:05.6898302Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T16:23:05.6898570Z ##[endgroup]
+2026-12-04T16:23:06.8020954Z Collecting Flask==3.0.3 (from -r requirements.txt (line 1))
+2026-12-04T16:23:06.8583637Z   Downloading flask-3.0.3-py3-none-any.whl.metadata (3.2 kB)
+2026-12-04T16:23:06.9175326Z Collecting psycopg2-binary==2.9.9 (from -r requirements.txt (line 2))
+2026-12-04T16:23:06.9308004Z   Downloading psycopg2_binary-2.9.9-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.4 kB)
+2026-12-04T16:23:06.9510405Z Collecting tzdata==2025.2 (from -r requirements.txt (line 3))
+2026-12-04T16:23:06.9641347Z   Downloading tzdata-2025.2-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-04T16:23:06.9901299Z Collecting waitress==3.0.2 (from -r requirements.txt (line 4))
+2026-12-04T16:23:07.0030905Z   Downloading waitress-3.0.2-py3-none-any.whl.metadata (5.8 kB)
+2026-12-04T16:23:07.0284490Z Collecting Werkzeug>=3.0.0 (from Flask==3.0.3->-r requirements.txt (line 1))
+2026-12-04T16:23:07.0419413Z   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+2026-12-04T16:23:07.0590843Z Collecting Jinja2>=3.1.2 (from Flask==3.0.3->-r requirements.txt (line 1))
+2026-12-04T16:23:07.0719119Z   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+2026-12-04T16:23:07.0904058Z Collecting itsdangerous>=2.1.2 (from Flask==3.0.3->-r requirements.txt (line 1))
+2026-12-04T16:23:07.1093055Z   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+2026-12-04T16:23:07.1411278Z Collecting click>=8.1.3 (from Flask==3.0.3->-r requirements.txt (line 1))
+2026-12-04T16:23:07.1541154Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-04T16:23:07.1751265Z Collecting blinker>=1.6.2 (from Flask==3.0.3->-r requirements.txt (line 1))
+2026-12-04T16:23:07.1881220Z   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+2026-12-04T16:23:07.2317789Z Collecting MarkupSafe>=2.0 (from Jinja2>=3.1.2->Flask==3.0.3->-r requirements.txt (line 1))
+2026-12-04T16:23:07.2454984Z   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+2026-12-04T16:23:07.2627767Z Downloading flask-3.0.3-py3-none-any.whl (101 kB)
+2026-12-04T16:23:07.2943677Z Downloading psycopg2_binary-2.9.9-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.0 MB)
+2026-12-04T16:23:07.3559795Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 61.3 MB/s  0:00:00
+2026-12-04T16:23:07.3694258Z Downloading tzdata-2025.2-py2.py3-none-any.whl (347 kB)
+2026-12-04T16:23:07.4531691Z Downloading waitress-3.0.2-py3-none-any.whl (56 kB)
+2026-12-04T16:23:07.4698289Z Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+2026-12-04T16:23:07.4846919Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-04T16:23:07.4997823Z Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+2026-12-04T16:23:07.5147797Z Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+2026-12-04T16:23:07.5301420Z Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+2026-12-04T16:23:07.5457388Z Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+2026-12-04T16:23:07.7723018Z Installing collected packages: waitress, tzdata, psycopg2-binary, MarkupSafe, itsdangerous, click, blinker, Werkzeug, Jinja2, Flask
+2026-12-04T16:23:08.2443669Z 
+2026-12-04T16:23:08.2457300Z Successfully installed Flask-3.0.3 Jinja2-3.1.6 MarkupSafe-3.0.4 Werkzeug-3.1.9 blinker-1.9.0 click-8.5.1 itsdangerous-2.2.0 psycopg2-binary-2.9.9 tzdata-2025.2 waitress-3.0.2
+2026-12-04T16:23:08.3098027Z ##[group]Run python -m unittest discover -s tests -v
+2026-12-04T16:23:08.3098379Z [36;1mpython -m unittest discover -s tests -v[0m
+2026-12-04T16:23:08.3129877Z shell: /usr/bin/bash -e {0}
+2026-12-04T16:23:08.3130094Z env:
+2026-12-04T16:23:08.3130648Z   TEST_DATABASE_URL: ***localhost:5432/parking_ci_test
+2026-12-04T16:23:08.3130949Z   SECRET_KEY: ci-only-secret-key-000000000000000000
+2026-12-04T16:23:08.3131251Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:23:08.3131589Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T16:23:08.3131928Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:23:08.3132235Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:23:08.3132546Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:23:08.3132847Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T16:23:08.3133111Z ##[endgroup]
+2026-12-04T16:23:08.9893048Z test_TC_01_N_duplicate (test_booking.W3Tests.test_TC_01_N_duplicate) ... ok
+2026-12-04T16:23:09.4507632Z test_TC_01_P_registration_activation (test_booking.W3Tests.test_TC_01_P_registration_activation) ... ok
+2026-12-04T16:23:10.2553786Z test_TC_02_N_lockout (test_booking.W3Tests.test_TC_02_N_lockout) ... ok
+2026-12-04T16:23:10.7042235Z test_TC_02_P_login (test_booking.W3Tests.test_TC_02_P_login) ... ok
+2026-12-04T16:23:11.0236408Z test_TC_03_N_foreign_vehicle (test_booking.W3Tests.test_TC_03_N_foreign_vehicle) ... ok
+2026-12-04T16:23:11.2638706Z test_TC_03_P_profile (test_booking.W3Tests.test_TC_03_P_profile) ... ok
+2026-12-04T16:23:11.4692760Z test_TC_04_N_stale (test_booking.W3Tests.test_TC_04_N_stale) ... ok
+2026-12-04T16:23:11.6983562Z test_TC_04_P_physical (test_booking.W3Tests.test_TC_04_P_physical) ... ok
+2026-12-04T16:23:11.9613039Z test_TC_05_N_full (test_booking.W3Tests.test_TC_05_N_full) ... ok
+2026-12-04T16:23:12.1841615Z test_TC_05_P_booking (test_booking.W3Tests.test_TC_05_P_booking) ... ok
+2026-12-04T16:23:12.4435598Z test_TC_06_N_foreign_detail (test_booking.W3Tests.test_TC_06_N_foreign_detail) ... ok
+2026-12-04T16:23:12.7069264Z test_TC_06_P_details (test_booking.W3Tests.test_TC_06_P_details) ... ok
+2026-12-04T16:23:13.0248425Z test_TC_07_N_decline (test_booking.W3Tests.test_TC_07_N_decline) ... ok
+2026-12-04T16:23:13.3235240Z test_TC_07_P_idempotency (test_booking.W3Tests.test_TC_07_P_idempotency) ... ok
+2026-12-04T16:23:13.5595409Z test_TC_08_N_started (test_booking.W3Tests.test_TC_08_N_started) ... ok
+2026-12-04T16:23:13.8399616Z test_TC_08_P_cancel (test_booking.W3Tests.test_TC_08_P_cancel) ... ok
+2026-12-04T16:23:14.1769363Z test_TC_09_N_threshold (test_booking.W3Tests.test_TC_09_N_threshold) ... ok
+2026-12-04T16:23:14.4496654Z test_TC_09_P_notifications (test_booking.W3Tests.test_TC_09_P_notifications) ... ok
+2026-12-04T16:23:14.7063872Z test_TC_10_N_filters (test_booking.W3Tests.test_TC_10_N_filters) ... ok
+2026-12-04T16:23:14.9829572Z test_TC_10_P_history (test_booking.W3Tests.test_TC_10_P_history) ... ok
+2026-12-04T16:23:15.2281363Z test_TC_11_N_occupied (test_booking.W3Tests.test_TC_11_N_occupied) ... ok
+2026-12-04T16:23:15.6354794Z test_TC_11_P_entry (test_booking.W3Tests.test_TC_11_P_entry) ... ok
+2026-12-04T16:23:16.0288516Z test_TC_12_N_safe_exit_debt (test_booking.W3Tests.test_TC_12_N_safe_exit_debt) ... ok
+2026-12-04T16:23:16.3214967Z test_TC_12_P_exit (test_booking.W3Tests.test_TC_12_P_exit) ... ok
+2026-12-04T16:23:16.5443793Z test_TC_13_N_invalid_tariff (test_booking.W3Tests.test_TC_13_N_invalid_tariff) ... ok
+2026-12-04T16:23:16.7982864Z test_TC_13_P_tariff (test_booking.W3Tests.test_TC_13_P_tariff) ... ok
+2026-12-04T16:23:17.0493961Z test_assignment_unknown_signal_never_opens (test_booking.W3Tests.test_assignment_unknown_signal_never_opens) ... ok
+2026-12-04T16:23:17.3323938Z test_assignment_window_nearest_and_alternative (test_booking.W3Tests.test_assignment_window_nearest_and_alternative) ... ok
+2026-12-04T16:23:17.6644939Z test_capacity_holds_race_and_no_early_slot (test_booking.W3Tests.test_capacity_holds_race_and_no_early_slot) ... ok
+2026-12-04T16:23:17.9756196Z test_capacity_sweep_not_total_overlap_count (test_booking.W3Tests.test_capacity_sweep_not_total_overlap_count) ... ok
+2026-12-04T16:23:18.2297379Z test_capacity_sweep_rejects_middle_subinterval (test_booking.W3Tests.test_capacity_sweep_rejects_middle_subinterval) ... ok
+2026-12-04T16:23:18.4932476Z test_credit_concurrent_spend (test_booking.W3Tests.test_credit_concurrent_spend) ... ok
+2026-12-04T16:23:18.8018314Z test_credit_concurrent_topup (test_booking.W3Tests.test_credit_concurrent_topup) ... ok
+2026-12-04T16:23:19.1243709Z test_credit_http_owner_and_invalid_request (test_booking.W3Tests.test_credit_http_owner_and_invalid_request) ... ok
+2026-12-04T16:23:19.3931849Z test_credit_insufficient_no_negative (test_booking.W3Tests.test_credit_insufficient_no_negative) ... ok
+2026-12-04T16:23:19.6727563Z test_credit_payment_refund_source_and_replay (test_booking.W3Tests.test_credit_payment_refund_source_and_replay) ... ok
+2026-12-04T16:23:19.9114823Z test_credit_topup_replay_and_immutable_ledger (test_booking.W3Tests.test_credit_topup_replay_and_immutable_ledger) ... ok
+2026-12-04T16:23:20.1659310Z test_custom_tariff_bands_snapshot_and_db_validation (test_booking.W3Tests.test_custom_tariff_bands_snapshot_and_db_validation) ... ok
+2026-12-04T16:23:20.4185572Z test_explicit_sensor_simulation_only (test_booking.W3Tests.test_explicit_sensor_simulation_only) ... ok
+2026-12-04T16:23:20.6855148Z test_full_refund_when_arrival_has_no_safe_slot (test_booking.W3Tests.test_full_refund_when_arrival_has_no_safe_slot) ... ok
+2026-12-04T16:23:20.9345841Z test_regression_TTL_and_expired_hold (test_booking.W3Tests.test_regression_TTL_and_expired_hold) ... ok
+2026-12-04T16:23:21.2249487Z test_regression_adjacent_replacement (test_booking.W3Tests.test_regression_adjacent_replacement) ... ok
+2026-12-04T16:23:21.6075532Z test_regression_csrf_owner_http (test_booking.W3Tests.test_regression_csrf_owner_http) ... ok
+2026-12-04T16:23:21.8515870Z test_regression_database_guards (test_booking.W3Tests.test_regression_database_guards) ... ok
+2026-12-04T16:23:22.1373944Z test_regression_duplicate_migration_atomic (test_booking.W3Tests.test_regression_duplicate_migration_atomic) ... ok
+2026-12-04T16:23:22.5360699Z test_regression_exit_current_tariff_and_pending (test_booking.W3Tests.test_regression_exit_current_tariff_and_pending) ... ok
+2026-12-04T16:23:22.7714928Z test_regression_immediate (test_booking.W3Tests.test_regression_immediate) ... ok
+2026-12-04T16:23:23.0471425Z test_regression_last_slot_race (test_booking.W3Tests.test_regression_last_slot_race) ... ok
+2026-12-04T16:23:23.3379199Z test_regression_noshow_half_refund (test_booking.W3Tests.test_regression_noshow_half_refund) ... ok
+2026-12-04T16:23:23.6725578Z Applied 001_w2.sql
+2026-12-04T16:23:23.6725883Z Applied 002_w3.sql
+2026-12-04T16:23:23.6726123Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6726361Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6726655Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6726939Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6727136Z Applied 001_w2.sql
+2026-12-04T16:23:23.6727297Z Applied 002_w3.sql
+2026-12-04T16:23:23.6727482Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6727786Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6727994Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6728207Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6728391Z Applied 001_w2.sql
+2026-12-04T16:23:23.6728550Z Applied 002_w3.sql
+2026-12-04T16:23:23.6728717Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6728903Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6729096Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6729302Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6729481Z Applied 001_w2.sql
+2026-12-04T16:23:23.6729634Z Applied 002_w3.sql
+2026-12-04T16:23:23.6729792Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6729966Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6730616Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6730879Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6731068Z Applied 001_w2.sql
+2026-12-04T16:23:23.6731236Z Applied 002_w3.sql
+2026-12-04T16:23:23.6731537Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6731725Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6731929Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6732139Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6732324Z Applied 001_w2.sql
+2026-12-04T16:23:23.6732487Z Applied 002_w3.sql
+2026-12-04T16:23:23.6732652Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6732840Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6733039Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6733252Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6733441Z Applied 001_w2.sql
+2026-12-04T16:23:23.6733597Z Applied 002_w3.sql
+2026-12-04T16:23:23.6733755Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6733934Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6734126Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6734338Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6734515Z Applied 001_w2.sql
+2026-12-04T16:23:23.6734668Z Applied 002_w3.sql
+2026-12-04T16:23:23.6734829Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6735008Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6735200Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6735409Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6735589Z Applied 001_w2.sql
+2026-12-04T16:23:23.6735744Z Applied 002_w3.sql
+2026-12-04T16:23:23.6735904Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6736090Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6736377Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6736583Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6736765Z Applied 001_w2.sql
+2026-12-04T16:23:23.6736918Z Applied 002_w3.sql
+2026-12-04T16:23:23.6737150Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6737330Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6737533Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6737740Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6737990Z Applied 001_w2.sql
+2026-12-04T16:23:23.6738146Z Applied 002_w3.sql
+2026-12-04T16:23:23.6738305Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6738493Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6738753Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6739049Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6739266Z Applied 001_w2.sql
+2026-12-04T16:23:23.6739426Z Applied 002_w3.sql
+2026-12-04T16:23:23.6739589Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6739812Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6740037Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6740240Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6740418Z Applied 001_w2.sql
+2026-12-04T16:23:23.6740704Z Applied 002_w3.sql
+2026-12-04T16:23:23.6740864Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6741117Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6741309Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6741527Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6741708Z Applied 001_w2.sql
+2026-12-04T16:23:23.6741863Z Applied 002_w3.sql
+2026-12-04T16:23:23.6742021Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6742204Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6742397Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6742595Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6742771Z Applied 001_w2.sql
+2026-12-04T16:23:23.6743214Z Applied 002_w3.sql
+2026-12-04T16:23:23.6764268Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6764516Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6764741Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6765013Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6765301Z Applied 001_w2.sql
+2026-12-04T16:23:23.6765533Z Applied 002_w3.sql
+2026-12-04T16:23:23.6765778Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6766061Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6766356Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6766928Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6767226Z Applied 001_w2.sql
+2026-12-04T16:23:23.6767451Z Applied 002_w3.sql
+2026-12-04T16:23:23.6767691Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6768182Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6768405Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6768611Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6768798Z Applied 001_w2.sql
+2026-12-04T16:23:23.6768974Z Applied 002_w3.sql
+2026-12-04T16:23:23.6769146Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6769334Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6769539Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6769756Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6769946Z Applied 001_w2.sql
+2026-12-04T16:23:23.6770110Z Applied 002_w3.sql
+2026-12-04T16:23:23.6770278Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6770689Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6770893Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6771101Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6771294Z Applied 001_w2.sql
+2026-12-04T16:23:23.6771453Z Applied 002_w3.sql
+2026-12-04T16:23:23.6771614Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6771800Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6771995Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6772199Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6772382Z Applied 001_w2.sql
+2026-12-04T16:23:23.6772540Z Applied 002_w3.sql
+2026-12-04T16:23:23.6772714Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6772891Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6773084Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6773288Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6773466Z Applied 001_w2.sql
+2026-12-04T16:23:23.6773621Z Applied 002_w3.sql
+2026-12-04T16:23:23.6773783Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6773963Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6774160Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6774373Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6774560Z Applied 001_w2.sql
+2026-12-04T16:23:23.6774714Z Applied 002_w3.sql
+2026-12-04T16:23:23.6774881Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6775067Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6775264Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6775471Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6775652Z Applied 001_w2.sql
+2026-12-04T16:23:23.6775809Z Applied 002_w3.sql
+2026-12-04T16:23:23.6775974Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6776158Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6776364Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6776577Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6776763Z Applied 001_w2.sql
+2026-12-04T16:23:23.6776919Z Applied 002_w3.sql
+2026-12-04T16:23:23.6777079Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6777263Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6777461Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6777667Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6777853Z Applied 001_w2.sql
+2026-12-04T16:23:23.6778015Z Applied 002_w3.sql
+2026-12-04T16:23:23.6778178Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6778356Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6778570Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6778770Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6778953Z Applied 001_w2.sql
+2026-12-04T16:23:23.6779112Z Applied 002_w3.sql
+2026-12-04T16:23:23.6779271Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6779446Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6779639Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6779837Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6780022Z Applied 001_w2.sql
+2026-12-04T16:23:23.6780180Z Applied 002_w3.sql
+2026-12-04T16:23:23.6780342Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6780710Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6780904Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6781111Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6781447Z Applied 001_w2.sql
+2026-12-04T16:23:23.6781608Z Applied 002_w3.sql
+2026-12-04T16:23:23.6781770Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6781948Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6782258Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6782464Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6782647Z Applied 001_w2.sql
+2026-12-04T16:23:23.6782805Z Applied 002_w3.sql
+2026-12-04T16:23:23.6782969Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6783147Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6783344Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6783546Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6783732Z Applied 001_w2.sql
+2026-12-04T16:23:23.6783886Z Applied 002_w3.sql
+2026-12-04T16:23:23.6784049Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6784231Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6784426Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6784630Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6784811Z Applied 001_w2.sql
+2026-12-04T16:23:23.6784975Z Applied 002_w3.sql
+2026-12-04T16:23:23.6785132Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6785312Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6785509Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6785714Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6785909Z Applied 001_w2.sql
+2026-12-04T16:23:23.6786096Z Applied 002_w3.sql
+2026-12-04T16:23:23.6786263Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6786448Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6786642Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6786843Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6787022Z Applied 001_w2.sql
+2026-12-04T16:23:23.6787173Z Applied 002_w3.sql
+2026-12-04T16:23:23.6787332Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6787516Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6787713Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6787927Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6788105Z Applied 001_w2.sql
+2026-12-04T16:23:23.6788270Z Applied 002_w3.sql
+2026-12-04T16:23:23.6788427Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6788607Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6788797Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6788997Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6789172Z Applied 001_w2.sql
+2026-12-04T16:23:23.6789329Z Applied 002_w3.sql
+2026-12-04T16:23:23.6789487Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6789679Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6789874Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6790075Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6790250Z Applied 001_w2.sql
+2026-12-04T16:23:23.6790407Z Applied 002_w3.sql
+2026-12-04T16:23:23.6790680Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6790855Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6791046Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6791254Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6791436Z Applied 001_w2.sql
+2026-12-04T16:23:23.6791594Z Applied 002_w3.sql
+2026-12-04T16:23:23.6791754Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6791931Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6792122Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6792326Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6792501Z Applied 001_w2.sql
+2026-12-04T16:23:23.6792654Z Applied 002_w3.sql
+2026-12-04T16:23:23.6792809Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6792985Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6793184Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6793383Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6793561Z Applied 001_w2.sql
+2026-12-04T16:23:23.6793707Z Applied 002_w3.sql
+2026-12-04T16:23:23.6793861Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6794041Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6794232Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6794429Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6794607Z Applied 001_w2.sql
+2026-12-04T16:23:23.6794759Z Applied 002_w3.sql
+2026-12-04T16:23:23.6795044Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6795238Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6795430Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6795976Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6796233Z Applied 001_w2.sql
+2026-12-04T16:23:23.6796462Z Applied 002_w3.sql
+2026-12-04T16:23:23.6796705Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6796985Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6797271Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6797540Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6797726Z Applied 001_w2.sql
+2026-12-04T16:23:23.6797884Z Applied 002_w3.sql
+2026-12-04T16:23:23.6798058Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6798284Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6798490Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6798699Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6798885Z Applied 001_w2.sql
+2026-12-04T16:23:23.6799046Z Applied 002_w3.sql
+2026-12-04T16:23:23.6799226Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6799425Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6799631Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6799851Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6800041Z Applied 001_w2.sql
+2026-12-04T16:23:23.6800208Z Applied 002_w3.sql
+2026-12-04T16:23:23.6800368Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6800754Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6800955Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6801160Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6801349Z Applied 001_w2.sql
+2026-12-04T16:23:23.6801500Z Applied 001_w2.sql
+2026-12-04T16:23:23.6801656Z Applied 002_w3.sql
+2026-12-04T16:23:23.6801818Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6802006Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6802199Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6802412Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6802592Z Applied 001_w2.sql
+2026-12-04T16:23:23.6802756Z Applied 002_w3.sql
+2026-12-04T16:23:23.6802920Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6803101Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6803298Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6803497Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6803674Z Applied 001_w2.sql
+2026-12-04T16:23:23.6803834Z Applied 002_w3.sql
+2026-12-04T16:23:23.6803993Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6804171Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6804371Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6804570Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6804747Z Applied 001_w2.sql
+2026-12-04T16:23:23.6804903Z Applied 002_w3.sql
+2026-12-04T16:23:23.6805066Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6805246Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6805434Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6805631Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6805812Z Applied 001_w2.sql
+2026-12-04T16:23:23.6805981Z Applied 002_w3.sql
+2026-12-04T16:23:23.6806149Z Applied 003_integrity.sql
+2026-12-04T16:23:23.6806351Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:23.6806556Z Applied 005_notification_channel.sql
+2026-12-04T16:23:23.6806770Z Applied 006_w3_completion.sql
+2026-12-04T16:23:23.6806957Z Applied 001_w2.sql
+2026-12-04T16:23:23.7058357Z test_regression_old_migration (test_booking.W3Tests.test_regression_old_migration) ... ok
+2026-12-04T16:23:24.2859896Z test_regression_refund_limits (test_booking.W3Tests.test_regression_refund_limits) ... ok
+2026-12-04T16:23:24.5457934Z test_regression_rollback (test_booking.W3Tests.test_regression_rollback) ... ok
+2026-12-04T16:23:24.7637252Z test_regression_sensor_order_dedup (test_booking.W3Tests.test_regression_sensor_order_dedup) ... ok
+2026-12-04T16:23:25.0111798Z test_regression_stale_quote_and_cross_hold (test_booking.W3Tests.test_regression_stale_quote_and_cross_hold) ... ok
+2026-12-04T16:23:25.2240856Z test_regression_time_DST_price_bands (test_booking.W3Tests.test_regression_time_DST_price_bands) ... ok
+2026-12-04T16:23:25.4926335Z test_scheduler_replay_no_sensor_invention (test_booking.W3Tests.test_scheduler_replay_no_sensor_invention) ... ok
+2026-12-04T16:23:26.0625868Z test_scheduler_stale_review_and_expiry_once (test_booking.W3Tests.test_scheduler_stale_review_and_expiry_once) ... ok
+2026-12-04T16:23:26.2930406Z test_scheduler_stale_sensor_alert_once_per_episode (test_booking.W3Tests.test_scheduler_stale_sensor_alert_once_per_episode) ... ok
+2026-12-04T16:23:26.5400825Z test_simulated_gateway_refund_does_not_create_credit (test_booking.W3Tests.test_simulated_gateway_refund_does_not_create_credit) ... ok
+2026-12-04T16:23:26.5421265Z 
+2026-12-04T16:23:26.5421589Z Applied 002_w3.sql
+2026-12-04T16:23:26.5421894Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5422217Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5422526Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5422837Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5423100Z Applied 001_w2.sql
+2026-12-04T16:23:26.5423357Z Applied 002_w3.sql
+2026-12-04T16:23:26.5423595Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5423851Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5424146Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5424442Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5424695Z Applied 001_w2.sql
+2026-12-04T16:23:26.5424908Z Applied 002_w3.sql
+2026-12-04T16:23:26.5425137Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5425397Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5425673Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5426010Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5426256Z Applied 001_w2.sql
+2026-12-04T16:23:26.5426482Z Applied 002_w3.sql
+2026-12-04T16:23:26.5426699Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5426948Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5427214Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5427502Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5427753Z Applied 001_w2.sql
+2026-12-04T16:23:26.5427970Z Applied 002_w3.sql
+2026-12-04T16:23:26.5428193Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5428432Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5428709Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5428986Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5429234Z Applied 001_w2.sql
+2026-12-04T16:23:26.5429445Z Applied 002_w3.sql
+2026-12-04T16:23:26.5429651Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5429904Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5430183Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5430858Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5431112Z Applied 001_w2.sql
+2026-12-04T16:23:26.5431329Z Applied 002_w3.sql
+2026-12-04T16:23:26.5431544Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5431779Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5432039Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5432314Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5432553Z Applied 001_w2.sql
+2026-12-04T16:23:26.5432782Z Applied 002_w3.sql
+2026-12-04T16:23:26.5433054Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5433315Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5433621Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5433959Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5434258Z Applied 001_w2.sql
+2026-12-04T16:23:26.5434485Z Applied 002_w3.sql
+2026-12-04T16:23:26.5434698Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5434989Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5435272Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5435584Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5435830Z Applied 001_w2.sql
+2026-12-04T16:23:26.5436033Z Applied 002_w3.sql
+2026-12-04T16:23:26.5436248Z Applied 003_integrity.sql
+2026-12-04T16:23:26.5436519Z Applied 004_exit_assessment.sql
+2026-12-04T16:23:26.5436777Z Applied 005_notification_channel.sql
+2026-12-04T16:23:26.5437051Z Applied 006_w3_completion.sql
+2026-12-04T16:23:26.5437446Z ----------------------------------------------------------------------
+2026-12-04T16:23:26.5438212Z Ran 59 tests in 17.887s
+2026-12-04T16:23:26.5438407Z 
+2026-12-04T16:23:26.5438502Z OK
+2026-12-04T16:23:26.5866926Z Post job cleanup.
+2026-12-04T16:23:26.6877747Z (node:3066) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T16:23:26.6878347Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T16:23:26.7010087Z Post job cleanup.
+2026-12-04T16:23:26.7793193Z [command]/usr/bin/git version
+2026-12-04T16:23:26.7833364Z git version 2.56.1
+2026-12-04T16:23:26.7866761Z Temporarily overriding HOME='/home/runner/work/_temp/33456da7-b5b3-47c8-a9d3-788495dddf80' before making global git config changes
+2026-12-04T16:23:26.7867961Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T16:23:26.7872047Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Parking-aplication/Parking-aplication
+2026-12-04T16:23:26.7911151Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:23:26.7946205Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T16:23:26.8259828Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:23:26.8292210Z http.https://github.com/.extraheader
+2026-12-04T16:23:26.8305604Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T16:23:26.8345721Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T16:23:26.8632796Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:23:26.8664055Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T16:23:26.9047248Z Print service container logs: 79813600fedd449db36f92a636f2ad0a_postgres17_74041e
+2026-12-04T16:23:26.9051033Z ##[command]/usr/bin/docker logs --details 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:23:26.9178678Z  The files belonging to this database system will be owned by user "postgres".
+2026-12-04T16:23:26.9181485Z  initdb: warning: enabling "trust" authentication for local connections
+2026-12-04T16:23:26.9182003Z  This user must also own the server process.
+2026-12-04T16:23:26.9183164Z  
+2026-12-04T16:23:26.9183670Z  The database cluster will be initialized with locale "en_US.utf8".
+2026-12-04T16:23:26.9185113Z  The default database encoding has accordingly been set to "UTF8".
+2026-12-04T16:23:26.9185978Z  The default text search configuration will be set to "english".
+2026-12-04T16:23:26.9187193Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-04T16:23:26.9188086Z  
+2026-12-04T16:23:26.9189718Z  2026-12-04 16:23:00.005 UTC [1] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-04T16:23:26.9190849Z  2026-12-04 16:23:00.005 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-04T16:23:26.9191422Z  2026-12-04 16:23:00.005 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-04T16:23:26.9192049Z  2026-12-04 16:23:00.151 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-04T16:23:26.9192734Z  2026-12-04 16:23:00.154 UTC [64] LOG:  database system was shut down at 2026-12-04 16:22:59 UTC
+2026-12-04T16:23:26.9193364Z  2026-12-04 16:23:00.158 UTC [1] LOG:  database system is ready to accept connections
+2026-12-04T16:23:26.9194056Z  2026-12-04 16:23:08.979 UTC [87] ERROR:  duplicate key value violates unique constraint "pouzivatel_email_key"
+2026-12-04T16:23:26.9194746Z  2026-12-04 16:23:08.979 UTC [87] DETAIL:  Key (email)=(1@example.invalid) already exists.
+2026-12-04T16:23:26.9196189Z  2026-12-04 16:23:08.979 UTC [87] STATEMENT:  INSERT INTO pouzivatel (meno, email, telefon, heslo_hash) VALUES ('TEST','1@example.invalid','TEST','scrypt:32768:8:1$KI5cgU8og6KRNMFj$c67b065b9f0287ea3233adcd38e7b2d577e3c016efc6d2ae85a8b92025be1ef9e4ecdd4576709bf22797403ce1b278d80ba78edfa15f92aee5553ca2916f8d0e') RETURNING id
+2026-12-04T16:23:26.9197327Z  2026-12-04 16:23:18.229 UTC [76] ERROR:  Disabling slot would invalidate booked capacity
+2026-12-04T16:23:26.9197818Z  2026-12-04 16:23:18.229 UTC [76] CONTEXT:  PL/pgSQL function protect_capacity_configuration() line 9 at RAISE
+2026-12-04T16:23:26.9198318Z  2026-12-04 16:23:18.229 UTC [76] STATEMENT:  UPDATE parkovacie_miesto SET aktivne=false WHERE id=2
+2026-12-04T16:23:26.9198733Z  2026-12-04 16:23:19.909 UTC [76] ERROR:  Wallet changes require ledger movement
+2026-12-04T16:23:26.9199192Z  2026-12-04 16:23:19.909 UTC [76] CONTEXT:  PL/pgSQL function protect_wallet() line 3 at RAISE
+2026-12-04T16:23:26.9199608Z  2026-12-04 16:23:19.909 UTC [76] STATEMENT:  UPDATE wallet SET balance=99
+2026-12-04T16:23:26.9199965Z  2026-12-04 16:23:19.909 UTC [76] ERROR:  Zaznam simulovanej platby je nemenny
+2026-12-04T16:23:26.9200351Z  2026-12-04 16:23:19.909 UTC [76] CONTEXT:  PL/pgSQL function chran_platbu() line 3 at RAISE
+2026-12-04T16:23:26.9200952Z  2026-12-04 16:23:19.909 UTC [76] STATEMENT:  DELETE FROM credit_movement
+2026-12-04T16:23:26.9201295Z  2026-12-04 16:23:19.910 UTC [76] ERROR:  Zaznam simulovanej platby je nemenny
+2026-12-04T16:23:26.9201678Z  2026-12-04 16:23:19.910 UTC [76] CONTEXT:  PL/pgSQL function chran_platbu() line 3 at RAISE
+2026-12-04T16:23:26.9202070Z  2026-12-04 16:23:19.910 UTC [76] STATEMENT:  UPDATE credit_movement SET amount=99
+2026-12-04T16:23:26.9202482Z  2026-12-04 16:23:20.164 UTC [76] ERROR:  Tariff bands must cover 0..100 without gaps or overlaps
+2026-12-04T16:23:26.9203165Z  2026-12-04 16:23:20.164 UTC [76] CONTEXT:  PL/pgSQL function validate_tariff_bands() line 8 at RAISE
+2026-12-04T16:23:26.9203832Z  2026-12-04 16:23:20.164 UTC [76] STATEMENT:  INSERT INTO tariff_version(tarifa_id,rate,bands) VALUES(1,3,'[{"from": 0, "to": 50, "factor": 1}, {"from": 51, "to": 100, "factor": 1}]')
+2026-12-04T16:23:26.9204482Z  2026-12-04 16:23:20.164 UTC [76] ERROR:  Tariff bands must cover 0..100 without gaps or overlaps
+2026-12-04T16:23:26.9204959Z  2026-12-04 16:23:20.164 UTC [76] CONTEXT:  PL/pgSQL function validate_tariff_bands() line 8 at RAISE
+2026-12-04T16:23:26.9205774Z  2026-12-04 16:23:20.164 UTC [76] STATEMENT:  INSERT INTO tariff_version(tarifa_id,rate,bands) VALUES(1,3,'[{"from": 0, "to": 60, "factor": 1}, {"from": 50, "to": 100, "factor": 1}]')
+2026-12-04T16:23:26.9206741Z  2026-12-04 16:23:20.165 UTC [76] ERROR:  Tariff bands must cover 0..100 without gaps or overlaps
+2026-12-04T16:23:26.9207442Z  2026-12-04 16:23:20.165 UTC [76] CONTEXT:  PL/pgSQL function validate_tariff_bands() line 8 at RAISE
+2026-12-04T16:23:26.9208307Z  2026-12-04 16:23:20.165 UTC [76] STATEMENT:  INSERT INTO tariff_version(tarifa_id,rate,bands) VALUES(1,3,'[{"from": 0, "to": 100, "factor": 0}]')
+2026-12-04T16:23:26.9208823Z  2026-12-04 16:23:21.847 UTC [76] ERROR:  Immutable financial snapshot
+2026-12-04T16:23:26.9209213Z  2026-12-04 16:23:21.847 UTC [76] CONTEXT:  PL/pgSQL function chran_rezervaciu() line 6 at RAISE
+2026-12-04T16:23:26.9209623Z  2026-12-04 16:23:21.847 UTC [76] STATEMENT:  UPDATE rezervacia SET cena=99 WHERE id=1
+2026-12-04T16:23:26.9210006Z  2026-12-04 16:23:21.848 UTC [76] ERROR:  Zaznam simulovanej platby je nemenny
+2026-12-04T16:23:26.9210722Z  2026-12-04 16:23:21.848 UTC [76] CONTEXT:  PL/pgSQL function chran_platbu() line 3 at RAISE
+2026-12-04T16:23:26.9211276Z  2026-12-04 16:23:21.848 UTC [76] STATEMENT:  DELETE FROM platba WHERE rezervacia_id=1
+2026-12-04T16:23:26.9211799Z  2026-12-04 16:23:21.848 UTC [76] ERROR:  Zaznam simulovanej platby je nemenny
+2026-12-04T16:23:26.9212331Z  2026-12-04 16:23:21.848 UTC [76] CONTEXT:  PL/pgSQL function chran_platbu() line 3 at RAISE
+2026-12-04T16:23:26.9212806Z  2026-12-04 16:23:21.848 UTC [76] STATEMENT:  UPDATE tariff_version SET rate=99
+2026-12-04T16:23:26.9213478Z  2026-12-04 16:23:21.848 UTC [76] ERROR:  Invalid state transition
+2026-12-04T16:23:26.9213986Z  2026-12-04 16:23:21.848 UTC [76] CONTEXT:  PL/pgSQL function chran_rezervaciu() line 8 at RAISE
+2026-12-04T16:23:26.9214538Z  2026-12-04 16:23:21.848 UTC [76] STATEMENT:  UPDATE rezervacia SET stav='ukoncena' WHERE id=1
+2026-12-04T16:23:26.9215056Z  2026-12-04 16:23:21.849 UTC [76] ERROR:  Vehicle overlap
+2026-12-04T16:23:26.9215502Z  2026-12-04 16:23:21.849 UTC [76] CONTEXT:  PL/pgSQL function cross_capacity_guard() line 19 at RAISE
+2026-12-04T16:23:26.9217038Z  2026-12-04 16:23:21.849 UTC [76] STATEMENT:  INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav,formula_version,tariff_version_id,coefficient,occupancy,quote_expires_at) SELECT '97855bd7-2fb6-4d90-909c-c6bcff8ac2ba',vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav,formula_version,tariff_version_id,coefficient,occupancy,quote_expires_at FROM rezervacia WHERE id=1
+2026-12-04T16:23:26.9218506Z  2026-12-04 16:23:21.851 UTC [76] ERROR:  Reservation/payment mismatch
+2026-12-04T16:23:26.9228675Z  2026-12-04 16:23:21.851 UTC [76] CONTEXT:  PL/pgSQL function over_platbu() line 9 at RAISE
+2026-12-04T16:23:26.9229223Z  2026-12-04 16:23:21.851 UTC [76] STATEMENT:  COMMIT
+2026-12-04T16:23:26.9229744Z  2026-12-04 16:23:22.088 UTC [76] WARNING:  there is already a transaction in progress
+2026-12-04T16:23:26.9230274Z  2026-12-04 16:23:22.121 UTC [76] WARNING:  there is no transaction in progress
+2026-12-04T16:23:26.9230997Z  2026-12-04 16:23:22.131 UTC [367] ERROR:  Normalized duplicates: run python manage.py duplicates and resolve explicitly
+2026-12-04T16:23:26.9231528Z  2026-12-04 16:23:22.131 UTC [367] CONTEXT:  PL/pgSQL function inline_code_block line 4 at RAISE
+2026-12-04T16:23:26.9232216Z  2026-12-04 16:23:22.131 UTC [367] STATEMENT:  -- Existing identities and financial history are preserved.
+2026-12-04T16:23:26.9232590Z  	DO $$ BEGIN
+2026-12-04T16:23:26.9232875Z  	 IF EXISTS (SELECT 1 FROM pouzivatel GROUP BY lower(trim(email)) HAVING count(*)>1)
+2026-12-04T16:23:26.9233371Z  	 OR EXISTS (SELECT 1 FROM vozidlo GROUP BY upper(regexp_replace(evc,'\s','','g')) HAVING count(*)>1) THEN
+2026-12-04T16:23:26.9233933Z  	 RAISE EXCEPTION 'Normalized duplicates: run python manage.py duplicates and resolve explicitly'; END IF;
+2026-12-04T16:23:26.9234317Z  	END $$;
+2026-12-04T16:23:26.9234503Z  	UPDATE pouzivatel SET email=lower(trim(email));
+2026-12-04T16:23:26.9234800Z  	UPDATE vozidlo SET evc=upper(regexp_replace(evc,'\s','','g'));
+2026-12-04T16:23:26.9235153Z  	CREATE UNIQUE INDEX email_normalized ON pouzivatel(lower(trim(email)));
+2026-12-04T16:23:26.9235573Z  	CREATE UNIQUE INDEX evc_normalized ON vozidlo(upper(regexp_replace(evc,'\s','','g')));
+2026-12-04T16:23:26.9236070Z  	ALTER TABLE pouzivatel ADD COLUMN rola text NOT NULL DEFAULT 'user' CHECK(rola IN ('user','admin')),
+2026-12-04T16:23:26.9236583Z  	 ADD COLUMN aktivny boolean NOT NULL DEFAULT false, ADD COLUMN failures integer NOT NULL DEFAULT 0,
+2026-12-04T16:23:26.9236978Z  	 ADD COLUMN locked_until timestamptz;
+2026-12-04T16:23:26.9237264Z  	ALTER TABLE vozidlo ADD COLUMN aktivne boolean NOT NULL DEFAULT true;
+2026-12-04T16:23:26.9237713Z  	CREATE TABLE activation(token_hash text PRIMARY KEY, user_id integer NOT NULL REFERENCES pouzivatel,
+2026-12-04T16:23:26.9238128Z  	 expires_at timestamptz NOT NULL, used_at timestamptz);
+2026-12-04T16:23:26.9238514Z  	CREATE TABLE outbox(id bigserial PRIMARY KEY,user_id integer NOT NULL REFERENCES pouzivatel,
+2026-12-04T16:23:26.9239007Z  	 kind text NOT NULL, body text NOT NULL, event_key text, created_at timestamptz NOT NULL DEFAULT now(),
+2026-12-04T16:23:26.9239505Z  	 channel text NOT NULL DEFAULT 'email', simulated boolean NOT NULL DEFAULT true CHECK(simulated));
+2026-12-04T16:23:26.9240019Z  	CREATE TABLE tariff_version(id serial PRIMARY KEY, tarifa_id integer NOT NULL REFERENCES tarifa,
+2026-12-04T16:23:26.9240634Z  	 rate numeric(10,2) NOT NULL CHECK(rate>0), created_at timestamptz NOT NULL DEFAULT now());
+2026-12-04T16:23:26.9241245Z  	INSERT INTO tariff_version(tarifa_id,rate) SELECT id,cena_za_hodinu FROM tarifa;
+2026-12-04T16:23:26.9241740Z  	CREATE TABLE sensor_event(event_id uuid PRIMARY KEY, slot_id integer NOT NULL REFERENCES parkovacie_miesto,
+2026-12-04T16:23:26.9242190Z  	 occupied boolean NOT NULL, observed_at timestamptz NOT NULL);
+2026-12-04T16:23:26.9242584Z  	CREATE TABLE sensor_state(slot_id integer PRIMARY KEY REFERENCES parkovacie_miesto,
+2026-12-04T16:23:26.9243088Z  	 occupied boolean NOT NULL, observed_at timestamptz NOT NULL, event_id uuid NOT NULL REFERENCES sensor_event);
+2026-12-04T16:23:26.9243588Z  	CREATE TABLE quote(id uuid PRIMARY KEY, user_id integer NOT NULL REFERENCES pouzivatel,
+2026-12-04T16:23:26.9244069Z  	 vehicle_id integer NOT NULL REFERENCES vozidlo, slot_id integer NOT NULL REFERENCES parkovacie_miesto,
+2026-12-04T16:23:26.9244588Z  	 tariff_id integer NOT NULL REFERENCES tarifa, version_id integer NOT NULL REFERENCES tariff_version,
+2026-12-04T16:23:26.9245177Z  	 starts_at timestamptz NOT NULL, ends_at timestamptz NOT NULL, rate numeric(10,2) NOT NULL,
+2026-12-04T16:23:26.9245662Z  	 coefficient numeric(4,2) NOT NULL, occupancy numeric NOT NULL CHECK(occupancy BETWEEN 0 AND 100),
+2026-12-04T16:23:26.9246108Z  	 amount numeric(10,2) NOT NULL CHECK(amount>0), expires_at timestamptz NOT NULL,
+2026-12-04T16:23:26.9246620Z  	 immediate boolean NOT NULL DEFAULT false, CHECK(ends_at-starts_at BETWEEN interval '30 minutes' AND interval '7 days'));
+2026-12-04T16:23:26.9247261Z  	CREATE TABLE capacity_hold(quote_id uuid PRIMARY KEY REFERENCES quote, slot_id integer NOT NULL REFERENCES parkovacie_miesto,
+2026-12-04T16:23:26.9247873Z  	 vehicle_id integer NOT NULL REFERENCES vozidlo, starts_at timestamptz NOT NULL, ends_at timestamptz NOT NULL,
+2026-12-04T16:23:26.9248346Z  	 expires_at timestamptz NOT NULL, active boolean NOT NULL DEFAULT true,
+2026-12-04T16:23:26.9248873Z  	 EXCLUDE USING gist(slot_id WITH =, tstzrange(starts_at,ends_at,'[)') WITH &&) WHERE(active),
+2026-12-04T16:23:26.9249360Z  	 EXCLUDE USING gist(vehicle_id WITH =, tstzrange(starts_at,ends_at,'[)') WITH &&) WHERE(active));
+2026-12-04T16:23:26.9249810Z  	ALTER TABLE rezervacia ADD COLUMN formula_version integer NOT NULL DEFAULT 1,
+2026-12-04T16:23:26.9250287Z  	 ADD COLUMN tariff_version_id integer REFERENCES tariff_version, ADD COLUMN coefficient numeric(4,2),
+2026-12-04T16:23:26.9250882Z  	 ADD COLUMN occupancy numeric, ADD COLUMN quote_expires_at timestamptz,
+2026-12-04T16:23:26.9251240Z  	 ADD COLUMN entry_at timestamptz, ADD COLUMN exit_at timestamptz;
+2026-12-04T16:23:26.9251615Z  	-- Discover names instead of relying on autogenerated CHECK numbering.
+2026-12-04T16:23:26.9251913Z  	DO $$ DECLARE c record; BEGIN
+2026-12-04T16:23:26.9252263Z  	 FOR c IN SELECT conname FROM pg_constraint WHERE conrelid='rezervacia'::regclass AND contype='c'
+2026-12-04T16:23:26.9252758Z  	 AND (pg_get_constraintdef(oid) LIKE '%stav%' OR pg_get_constraintdef(oid) LIKE '%ceil%') LOOP
+2026-12-04T16:23:26.9253213Z  	 EXECUTE format('ALTER TABLE rezervacia DROP CONSTRAINT %I',c.conname); END LOOP;
+2026-12-04T16:23:26.9253679Z  	 FOR c IN SELECT conname FROM pg_constraint WHERE conrelid='rezervacia'::regclass AND contype='x' LOOP
+2026-12-04T16:23:26.9254135Z  	 EXECUTE format('ALTER TABLE rezervacia DROP CONSTRAINT %I',c.conname); END LOOP;
+2026-12-04T16:23:26.9254448Z  	END $$;
+2026-12-04T16:23:26.9254888Z  	ALTER TABLE rezervacia ADD CONSTRAINT reservation_states CHECK(stav IN ('potvrdena','zamietnuta','zrusena','prebieha','ukoncena','prepadnuta')),
+2026-12-04T16:23:26.9255594Z  	 ADD CONSTRAINT assigned_slot CHECK((stav='zamietnuta' AND miesto_id IS NULL) OR (stav<>'zamietnuta' AND miesto_id IS NOT NULL)),
+2026-12-04T16:23:26.9256286Z  	 ADD CONSTRAINT price_formula CHECK((formula_version=1 AND cena=round(sadzba*ceil(extract(epoch FROM(koniec-zaciatok))/3600),2)) OR
+2026-12-04T16:23:26.9256991Z  	 (formula_version=2 AND tariff_version_id IS NOT NULL AND coefficient IS NOT NULL AND occupancy IS NOT NULL AND quote_expires_at IS NOT NULL AND
+2026-12-04T16:23:26.9257688Z  	 cena=round(sadzba*coefficient*extract(epoch FROM(koniec-zaciatok))/3600,2))),
+2026-12-04T16:23:26.9258266Z  	 ADD CONSTRAINT slot_overlap EXCLUDE USING gist(miesto_id WITH =,tstzrange(zaciatok,koniec,'[)') WITH &&) WHERE(stav IN ('potvrdena','prebieha')),
+2026-12-04T16:23:26.9258997Z  	 ADD CONSTRAINT vehicle_overlap EXCLUDE USING gist(vozidlo_id WITH =,tstzrange(zaciatok,koniec,'[)') WITH &&) WHERE(stav IN ('potvrdena','prebieha'));
+2026-12-04T16:23:26.9259574Z  	CREATE OR REPLACE FUNCTION over_platbu() RETURNS trigger LANGUAGE plpgsql AS $$
+2026-12-04T16:23:26.9259898Z  	DECLARE r rezervacia; p platba;
+2026-12-04T16:23:26.9260110Z  	BEGIN
+2026-12-04T16:23:26.9260412Z  	 IF TG_TABLE_NAME='rezervacia' THEN SELECT * INTO r FROM rezervacia WHERE id=COALESCE(NEW.id,OLD.id);
+2026-12-04T16:23:26.9261109Z  	 ELSE SELECT * INTO r FROM rezervacia WHERE id=COALESCE(NEW.rezervacia_id,OLD.rezervacia_id); END IF;
+2026-12-04T16:23:26.9261490Z  	 IF r.id IS NULL THEN RETURN NULL; END IF;
+2026-12-04T16:23:26.9261754Z  	 SELECT * INTO p FROM platba WHERE rezervacia_id=r.id;
+2026-12-04T16:23:26.9262180Z  	 IF p.id IS NULL OR p.suma<>r.cena OR p.stav<>(CASE WHEN r.stav='zamietnuta' THEN 'odmietnuta' ELSE 'uspesna' END)
+2026-12-04T16:23:26.9262663Z  	 THEN RAISE EXCEPTION 'Reservation/payment mismatch' USING ERRCODE='23514'; END IF;
+2026-12-04T16:23:26.9262981Z  	 RETURN NULL;
+2026-12-04T16:23:26.9263138Z  	END $$;
+2026-12-04T16:23:26.9263397Z  	CREATE OR REPLACE FUNCTION chran_rezervaciu() RETURNS trigger LANGUAGE plpgsql AS $$
+2026-12-04T16:23:26.9263712Z  	BEGIN
+2026-12-04T16:23:26.9264001Z  	 IF TG_OP='DELETE' THEN RAISE EXCEPTION 'History cannot be deleted' USING ERRCODE='23514'; END IF;
+2026-12-04T16:23:26.9264955Z  	 IF (NEW.poziadavka,NEW.tarifa_id,NEW.zaciatok,NEW.koniec,NEW.sadzba,NEW.cena,NEW.formula_version,NEW.tariff_version_id,NEW.coefficient,NEW.occupancy,NEW.quote_expires_at,NEW.miesto_id,NEW.testovaci,NEW.vytvorena)
+2026-12-04T16:23:26.9266182Z  	 IS DISTINCT FROM (OLD.poziadavka,OLD.tarifa_id,OLD.zaciatok,OLD.koniec,OLD.sadzba,OLD.cena,OLD.formula_version,OLD.tariff_version_id,OLD.coefficient,OLD.occupancy,OLD.quote_expires_at,OLD.miesto_id,OLD.testovaci,OLD.vytvorena)
+2026-12-04T16:23:26.9267016Z  	 THEN RAISE EXCEPTION 'Immutable financial snapshot' USING ERRCODE='23514'; END IF;
+2026-12-04T16:23:26.9267621Z  	 IF NEW.stav<>OLD.stav AND NOT ((OLD.stav='potvrdena' AND NEW.stav IN ('zrusena','prebieha','prepadnuta')) OR (OLD.stav='prebieha' AND NEW.stav='ukoncena'))
+2026-12-04T16:23:26.9268208Z  	 THEN RAISE EXCEPTION 'Invalid state transition' USING ERRCODE='23514'; END IF;
+2026-12-04T16:23:26.9268625Z  	 IF NEW.vozidlo_id<>OLD.vozidlo_id AND (OLD.stav<>'potvrdena' OR OLD.zaciatok<=now() OR
+2026-12-04T16:23:26.9269171Z  	 (SELECT pouzivatel_id FROM vozidlo WHERE id=NEW.vozidlo_id)<>(SELECT pouzivatel_id FROM vozidlo WHERE id=OLD.vozidlo_id))
+2026-12-04T16:23:26.9269695Z  	 THEN RAISE EXCEPTION 'Invalid vehicle replacement' USING ERRCODE='23514'; END IF;
+2026-12-04T16:23:26.9270253Z  	 IF (NEW.entry_at IS DISTINCT FROM OLD.entry_at AND NOT(OLD.entry_at IS NULL AND NEW.stav='prebieha' AND NEW.entry_at IS NOT NULL))
+2026-12-04T16:23:26.9271066Z  	 OR (NEW.exit_at IS DISTINCT FROM OLD.exit_at AND NOT(OLD.exit_at IS NULL AND NEW.stav='ukoncena' AND NEW.exit_at IS NOT NULL))
+2026-12-04T16:23:26.9271583Z  	 THEN RAISE EXCEPTION 'Invalid passage timestamps' USING ERRCODE='23514'; END IF;
+2026-12-04T16:23:26.9271894Z  	 RETURN NEW;
+2026-12-04T16:23:26.9272058Z  	END $$;
+2026-12-04T16:23:26.9272428Z  	CREATE TRIGGER immutable_tariff BEFORE UPDATE OR DELETE ON tariff_version FOR EACH ROW EXECUTE FUNCTION chran_platbu();
+2026-12-04T16:23:26.9273016Z  	CREATE TRIGGER immutable_quote BEFORE UPDATE OR DELETE ON quote FOR EACH ROW EXECUTE FUNCTION chran_platbu();
+2026-12-04T16:23:26.9273553Z  	CREATE TABLE refund(id bigserial PRIMARY KEY,payment_id integer NOT NULL UNIQUE REFERENCES platba,
+2026-12-04T16:23:26.9274092Z  	 amount numeric(10,2) NOT NULL CHECK(amount>0), status text NOT NULL CHECK(status IN ('pending','success','declined')),
+2026-12-04T16:23:26.9274642Z  	 created_at timestamptz NOT NULL DEFAULT now());
+2026-12-04T16:23:26.9274966Z  	CREATE FUNCTION guard_refund() RETURNS trigger LANGUAGE plpgsql AS $$
+2026-12-04T16:23:26.9275261Z  	DECLARE p platba; BEGIN
+2026-12-04T16:23:26.9275517Z  	 SELECT * INTO p FROM platba WHERE id=NEW.payment_id FOR UPDATE;
+2026-12-04T16:23:26.9276048Z  	 IF p.stav<>'uspesna' OR NEW.amount>p.suma OR (TG_OP='UPDATE' AND (OLD.payment_id<>NEW.payment_id OR OLD.amount<>NEW.amount OR OLD.status<>'pending'))
+2026-12-04T16:23:26.9276648Z  	 THEN RAISE EXCEPTION 'Invalid refund' USING ERRCODE='23514'; END IF; RETURN NEW;
+2026-12-04T16:23:26.9277043Z  	END $$;
+2026-12-04T16:23:26.9277386Z  	CREATE TRIGGER refund_guard BEFORE INSERT OR UPDATE ON refund FOR EACH ROW EXECUTE FUNCTION guard_refund();
+2026-12-04T16:23:26.9277936Z  	CREATE TRIGGER refund_no_delete BEFORE DELETE ON refund FOR EACH ROW EXECUTE FUNCTION chran_platbu();
+2026-12-04T16:23:26.9278483Z  	CREATE TABLE passage_event(event_id uuid PRIMARY KEY,reservation_id integer NOT NULL REFERENCES rezervacia,
+2026-12-04T16:23:26.9279117Z  	 direction text NOT NULL CHECK(direction IN ('entry','exit')), stage text NOT NULL CHECK(stage IN ('recognition','permission','opened','passage')),
+2026-12-04T16:23:26.9279704Z  	 created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(reservation_id,direction,stage));
+2026-12-04T16:23:26.9280215Z  	CREATE TABLE debt(id bigserial PRIMARY KEY,reservation_id integer NOT NULL UNIQUE REFERENCES rezervacia,
+2026-12-04T16:23:26.9281015Z  	 amount numeric(10,2) NOT NULL CHECK(amount>0),status text NOT NULL CHECK(status IN ('paid_simulated','unpaid')));
+2026-12-04T16:23:26.9281548Z  	CREATE TABLE notification_setting(user_id integer PRIMARY KEY REFERENCES pouzivatel,
+2026-12-04T16:23:26.9282205Z  	 threshold integer NOT NULL CHECK(threshold BETWEEN 0 AND 100),channel text NOT NULL CHECK(channel IN ('email','sms')),
+2026-12-04T16:23:26.9282704Z  	 metric text NOT NULL DEFAULT 'physical' CHECK(metric='physical'));
+2026-12-04T16:23:26.9282980Z  	
+2026-12-04T16:23:26.9283229Z  2026-12-04 16:23:23.596 UTC [76] WARNING:  there is already a transaction in progress
+2026-12-04T16:23:26.9283613Z  2026-12-04 16:23:23.631 UTC [76] WARNING:  there is no transaction in progress
+2026-12-04T16:23:26.9283943Z  2026-12-04 16:23:24.272 UTC [76] ERROR:  Invalid refund
+2026-12-04T16:23:26.9284305Z  2026-12-04 16:23:24.272 UTC [76] CONTEXT:  PL/pgSQL function guard_refund() line 5 at RAISE
+2026-12-04T16:23:26.9284788Z  2026-12-04 16:23:24.272 UTC [76] STATEMENT:  INSERT INTO refund(payment_id,amount,status) VALUES(1,99,'success')
+2026-12-04T16:23:26.9285312Z  2026-12-04 16:23:24.285 UTC [76] ERROR:  duplicate key value violates unique constraint "refund_payment_id_key"
+2026-12-04T16:23:26.9285745Z  2026-12-04 16:23:24.285 UTC [76] DETAIL:  Key (payment_id)=(1) already exists.
+2026-12-04T16:23:26.9286174Z  2026-12-04 16:23:24.285 UTC [76] STATEMENT:  INSERT INTO refund(payment_id,amount,status) VALUES(1,1,'success')
+2026-12-04T16:23:26.9286593Z  2026-12-04 16:23:25.000 UTC [76] ERROR:  Interval capacity exhausted
+2026-12-04T16:23:26.9286989Z  2026-12-04 16:23:25.000 UTC [76] CONTEXT:  PL/pgSQL function cross_capacity_guard() line 14 at RAISE
+2026-12-04T16:23:26.9288021Z  2026-12-04 16:23:25.000 UTC [76] STATEMENT:  INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav) VALUES('91fa4385-e662-4d2c-beba-9f7dfa643db6',3,NULL,1,'2026-12-04T18:23:24.866124+00:00'::timestamptz,'2026-12-04T20:23:24.866124+00:00'::timestamptz,2.50,5,'potvrdena')
+2026-12-04T16:23:26.9288970Z  Data page checksums are disabled.
+2026-12-04T16:23:26.9289181Z  
+2026-12-04T16:23:26.9289427Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+2026-12-04T16:23:26.9289739Z  creating subdirectories ... ok
+2026-12-04T16:23:26.9290003Z  selecting dynamic shared memory implementation ... posix
+2026-12-04T16:23:26.9290283Z  selecting default "max_connections" ... 100
+2026-12-04T16:23:26.9290862Z  selecting default "shared_buffers" ... 128MB
+2026-12-04T16:23:26.9291111Z  selecting default time zone ... Etc/UTC
+2026-12-04T16:23:26.9291354Z  creating configuration files ... ok
+2026-12-04T16:23:26.9291574Z  running bootstrap script ... ok
+2026-12-04T16:23:26.9291815Z  performing post-bootstrap initialization ... ok
+2026-12-04T16:23:26.9292060Z  syncing data to disk ... ok
+2026-12-04T16:23:26.9292245Z  
+2026-12-04T16:23:26.9292387Z  
+2026-12-04T16:23:26.9292588Z  Success. You can now start the database server using:
+2026-12-04T16:23:26.9292833Z  
+2026-12-04T16:23:26.9293031Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+2026-12-04T16:23:26.9293269Z  
+2026-12-04T16:23:26.9293782Z  waiting for server to start....2026-12-04 16:22:59.565 UTC [48] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-04T16:23:26.9294473Z  2026-12-04 16:22:59.565 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-04T16:23:26.9294926Z  2026-12-04 16:22:59.567 UTC [51] LOG:  database system was shut down at 2026-12-04 16:22:59 UTC
+2026-12-04T16:23:26.9295327Z  2026-12-04 16:22:59.571 UTC [48] LOG:  database system is ready to accept connections
+2026-12-04T16:23:26.9295623Z   done
+2026-12-04T16:23:26.9295785Z  server started
+2026-12-04T16:23:26.9295952Z  CREATE DATABASE
+2026-12-04T16:23:26.9296110Z  
+2026-12-04T16:23:26.9296245Z  
+2026-12-04T16:23:26.9296502Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+2026-12-04T16:23:26.9296807Z  
+2026-12-04T16:23:26.9297089Z  waiting for server to shut down...2026-12-04 16:22:59.788 UTC [48] LOG:  received fast shutdown request
+2026-12-04T16:23:26.9297502Z  .2026-12-04 16:22:59.788 UTC [48] LOG:  aborting any active transactions
+2026-12-04T16:23:26.9298081Z  2026-12-04 16:22:59.790 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+2026-12-04T16:23:26.9298522Z  2026-12-04 16:22:59.791 UTC [49] LOG:  shutting down
+2026-12-04T16:23:26.9298827Z  2026-12-04 16:22:59.792 UTC [49] LOG:  checkpoint starting: shutdown immediate
+2026-12-04T16:23:26.9299693Z  2026-12-04 16:22:59.875 UTC [49] LOG:  checkpoint complete: wrote 934 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.081 s, sync=0.002 s, total=0.084 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4329 kB, estimate=4329 kB; lsn=0/193BDE8, redo lsn=0/193BDE8
+2026-12-04T16:23:26.9300740Z  2026-12-04 16:22:59.882 UTC [48] LOG:  database system is shut down
+2026-12-04T16:23:26.9301023Z   done
+2026-12-04T16:23:26.9301186Z  server stopped
+2026-12-04T16:23:26.9301349Z  
+2026-12-04T16:23:26.9301544Z  PostgreSQL init process complete; ready for start up.
+2026-12-04T16:23:26.9301788Z  
+2026-12-04T16:23:26.9307506Z Stop and remove container: 79813600fedd449db36f92a636f2ad0a_postgres17_74041e
+2026-12-04T16:23:26.9312089Z ##[command]/usr/bin/docker rm --force 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:23:27.4578201Z 4a4a39786882571971927b26685b2f842e9455a6099ab91657810fd4a224bbc9
+2026-12-04T16:23:27.4606923Z Remove container network: github_network_65ce4a1cd7e74dc28eb661488db58456
+2026-12-04T16:23:27.4610187Z ##[command]/usr/bin/docker network rm github_network_65ce4a1cd7e74dc28eb661488db58456
+2026-12-04T16:23:27.5375310Z github_network_65ce4a1cd7e74dc28eb661488db58456
+2026-12-04T16:23:27.5447074Z Cleaning up orphan processes
+2026-12-04T16:23:27.5842036Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
 

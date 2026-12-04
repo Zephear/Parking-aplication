@@ -1,0 +1,7 @@
+{
+  "result": "PASSED",
+  "target_database": "vvdpark_schema_restore_test",
+  "tables": 23,
+  "migration_versions": 6,
+  "subsequent_migrate": "no pending migrations"
+}

@@ -9,5 +9,8 @@
     "passage": 4,
     "blocked_full_refund": 5
   },
-  "credit_refund_id": 1
+  "credit_refund_id": 1,
+  "gateway_full_refund_id": 2,
+  "gateway_refund_status": "success",
+  "admin_and_demo_credentials": "distinct: demo password rejected for admin; correct admin password accepted"
 }

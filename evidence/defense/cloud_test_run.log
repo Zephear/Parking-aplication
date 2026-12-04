@@ -346,12 +346,19 @@ test_regression_stale_quote_and_cross_hold (test_booking.W3Tests.test_regression
 test_regression_time_DST_price_bands (test_booking.W3Tests.test_regression_time_DST_price_bands) ... ok
 test_scheduler_replay_no_sensor_invention (test_booking.W3Tests.test_scheduler_replay_no_sensor_invention) ... ok
 test_scheduler_stale_review_and_expiry_once (test_booking.W3Tests.test_scheduler_stale_review_and_expiry_once) ... ok
+test_scheduler_stale_sensor_alert_once_per_episode (test_booking.W3Tests.test_scheduler_stale_sensor_alert_once_per_episode) ... ok
 test_simulated_gateway_refund_does_not_create_credit (test_booking.W3Tests.test_simulated_gateway_refund_does_not_create_credit) ... ok
 
 ----------------------------------------------------------------------
-Ran 58 tests in 230.841s
+Ran 59 tests in 241.951s
 
 OK
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
 Applied 003_integrity.sql
 Applied 004_exit_assessment.sql
 Applied 005_notification_channel.sql
