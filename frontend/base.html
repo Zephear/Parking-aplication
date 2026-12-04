@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sk">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parkovací systém – prototyp</title>
 <style>
   body{font-family:Arial,Helvetica,sans-serif;background:#f4f5f9;margin:0;color:#222}
@@ -28,7 +28,7 @@
 <body>
 <header>
   <strong>Parkovací systém – prototyp</strong>
-  <nav><a href="/">Registrácia</a><a href="/pouzivatelia">Registrovaní používatelia</a><a href="/rezervacia">Rezervácia</a></nav>
+  <nav><a href="/obsadenost">Obsadenosť</a>{% if g.user %}<a href="/profil">Profil</a><a href="/rezervacia">Rezervácia</a><a href="/historia">História</a><a href="/upozornenia">Upozornenia</a>{% if g.user.rola=='admin' %}<a href="/admin">Správa</a>{% endif %}<form style="display:inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{session.csrf}}"><button style="margin:0">Odhlásiť</button></form>{% else %}<a href="/login">Prihlásenie</a><a href="/">Registrácia</a>{% endif %}</nav>
 </header>
 {% block content %}{% endblock %}
 </body>

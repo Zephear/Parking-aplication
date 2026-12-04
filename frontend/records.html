@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<main class="wide"><h1>{{title}}</h1><div style="overflow:auto"><table>{% for r in rows %}{% if loop.first %}<tr>{% for k in r %}<th>{{k}}</th>{% endfor %}</tr>{% endif %}<tr>{% for v in r.values() %}<td>{{v}}</td>{% endfor %}</tr>{% endfor %}</table></div></main>{% endblock %}

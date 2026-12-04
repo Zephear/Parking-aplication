@@ -1,32 +1,42 @@
 import os
 import re
 import time
+import secrets
+from contextlib import contextmanager
+from decimal import DecimalException
 
 import psycopg2
 import psycopg2.extras
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, url_for, session, g, abort
 from werkzeug.security import generate_password_hash
 
 app = Flask(__name__, template_folder="frontend")
-app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
-DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://parking:parking@localhost:5432/parking")
+app.secret_key = os.environ.get("SECRET_KEY")
+if not app.secret_key or len(app.secret_key) < 32:
+    raise RuntimeError("Set a stable SECRET_KEY of at least 32 characters")
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                  SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE") == "1",
+                  MAX_CONTENT_LENGTH=64*1024)
+from accounts import admin_required, issue_activation, normalize_plate
+from accounts import install as install_accounts
+install_accounts(app, db=lambda: db())
+DATABASE_URL = os.environ['DATABASE_URL']
 
 
+@contextmanager
 def db():
-    return psycopg2.connect(DATABASE_URL)
+    conn=psycopg2.connect(DATABASE_URL,connect_timeout=5,options='-c timezone=UTC')
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
 
 
 def init_db():
-    """Počká na databázu a vytvorí tabuľky."""
-    for _ in range(30):
-        try:
-            with db() as conn, conn.cursor() as cur:
-                with open(os.path.join(os.path.dirname(__file__), "schema.sql"), encoding="utf-8") as source:
-                    cur.execute(source.read())
-            return
-        except psycopg2.OperationalError:
-            time.sleep(1)
-    raise RuntimeError("Databáza nie je dostupná")
+    from manage import migrate
+    migrate(DATABASE_URL)
+
 
 
 def db_info():
@@ -49,15 +59,15 @@ def registracia():
         evc = re.sub(r"\s+", "", request.form.get("evc", "")).upper()
 
         chyby = []
-        if not meno:
+        if not meno or len(meno)>100:
             chyby.append("Zadajte meno.")
-        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        if len(email)>150 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
             chyby.append("Zadajte platnú e-mailovú adresu.")
-        if not telefon:
+        if not telefon or len(telefon)>30:
             chyby.append("Zadajte telefónne číslo.")
         if len(heslo) < 8:
             chyby.append("Heslo musí mať minimálne 8 znakov.")
-        if not evc:
+        if not re.fullmatch(r"[A-Z0-9-]{1,15}", evc):
             chyby.append("Zadajte aspoň jednu poznávaciu značku.")
 
         if not chyby:
@@ -70,8 +80,9 @@ def registracia():
                     )
                     uid = cur.fetchone()[0]
                     cur.execute("INSERT INTO vozidlo (pouzivatel_id, evc) VALUES (%s,%s)", (uid, evc))
+                    issue_activation(cur, uid)
                 flash(f"Registrácia úspešná. Používateľ „{meno}“ bol uložený do databázy (ID {uid}).", "ok")
-                return redirect(url_for("pouzivatelia"))
+                return redirect(url_for("login"))
             except psycopg2.errors.UniqueViolation:
                 chyby.append("Používateľ s týmto e-mailom už existuje.")
         for c in chyby:
@@ -81,6 +92,7 @@ def registracia():
 
 
 @app.route("/pouzivatelia")
+@admin_required
 def pouzivatelia():
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(
@@ -96,6 +108,25 @@ def pouzivatelia():
 
 from booking import install
 install(app, db)
+from simulation import install as install_simulation
+install_simulation(app,db)
+
+@app.errorhandler(ValueError)
+def invalid_input(error):
+    return render_template('vysledok.html',title='Neplatný vstup',message=str(error),row=None),400
+
+@app.errorhandler(DecimalException)
+def invalid_decimal(error):
+    return render_template('vysledok.html',title='Neplatný vstup',message='Zadajte platnú číselnú hodnotu.',row=None),400
+
+@app.errorhandler(psycopg2.IntegrityError)
+def integrity_error(error):
+    return render_template('vysledok.html',title='Konflikt údajov',message='Duplicitné údaje alebo konflikt rezervácie. Obnovte formulár.',row=None),409
+
+@app.get('/healthz')
+def health():
+    ok,_=db_info()
+    return {'status':'ok' if ok else 'unavailable','version':'W3'},200 if ok else 503
 
 @app.errorhandler(psycopg2.OperationalError)
 def databaza_nedostupna(error):
@@ -103,5 +134,4 @@ def databaza_nedostupna(error):
                            message="Skúste to neskôr. Kontaktujte správcu prototypu.", row=None), 503
 
 if __name__ == "__main__":
-    init_db()
-    app.run(host="0.0.0.0", port=5000)
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT",5000)), debug=False)

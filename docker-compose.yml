@@ -16,6 +16,7 @@ services:
       retries: 10
   web:
     build: .
+    command: sh -c "python manage.py migrate && python serve.py"
     ports:
       - "127.0.0.1:5000:5000"
     environment:

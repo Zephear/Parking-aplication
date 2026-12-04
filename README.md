@@ -1,95 +1,66 @@
-# Parkovací systém – míľnik 2
+# VVDPark W3 — Flask / Jinja / PostgreSQL
 
-Rozšírenie pôvodného projektu Python 3.12 + Flask + PostgreSQL 16.
-Šablóny sú v `frontend`; Flask používa `template_folder="frontend"`.
-Tabuľky `pouzivatel` a `vozidlo` zostávajú zachované. Migrácia nič nemaže.
+Rozšírenie existujúceho projektu, nie nová aplikácia. Platby, refundácie, snímače, kamera, rampa a doručovanie sú **školské simulátory**. Verejný hosting zatiaľ NIE JE nasadený. Úplný audit: `FINAL_AUDIT.md`; výsledky: `TEST_RESULTS.md`; model: `MODEL_TO_CODE.md`.
 
-## Rýchle spustenie cez Docker
+## Windows / VS Code
 
-Vytvorte `.env` podľa `.env.example` a nastavte vlastné heslo (pre jednoduchý
-príklad URL použite písmená a číslice) a náhodný SECRET_KEY.
-
-```sh
-docker compose up -d --build
-docker compose cp seed.sql db:/tmp/seed.sql
-docker compose exec db psql -U parking -d parking -v ON_ERROR_STOP=1 -f /tmp/seed.sql
-```
-
-Otvorte http://localhost:5000/rezervacia. Registrácia je na `/`, zoznam na
-`/pouzivatelia`. Seed pridá jedného označeného TEST používateľa, tri vozidlá,
-dve miesta a tarifu 2,50 €/začatá hodina. Nepridáva hotové rezervácie.
-Zastavenie so zachovaním údajov: `docker compose down`.
-Docker postup bol pripravený, ale NEBOL spustený: Docker daemon v dostupnej
-relácii nebežal. Reálne overenie prebehlo bez Dockeru, pozri `OVERENIE.md`.
-
-## Spustenie bez Dockeru
-
-Potrebujete Python 3.12 a dostupný PostgreSQL 16 s rozšírením `btree_gist`.
-Vytvorte samostatnú databázu a rolu s oprávnením vytvárať objekty a toto rozšírenie.
-Prístupové údaje nastavte iba vo svojom prostredí.
-
-PowerShell:
+Otvorte tento koreň projektu (app.py, booking.py, schema.sql), Python 3.12 a PostgreSQL 16/17 s dostupným btree_gist. Príkazy vykonávajte v termináli tohto priečinka.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:DATABASE_URL = 'postgresql://parking:VASE_HESLO@127.0.0.1:5432/parking'
-$env:SECRET_KEY = 'VAS_NAHODNY_DLHY_KLUC'
-psql -h 127.0.0.1 -U parking -d parking -v ON_ERROR_STOP=1 -f schema.sql -f seed.sql
-.\.venv\Scripts\python.exe app.py
+$env:DATABASE_URL = 'postgresql://USER:PASSWORD@127.0.0.1:5432/parking'
+$env:SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
+# Tento kľúč bezpečne uložte do konfigurácie prostredia a používajte aj po reštarte.
+$env:PG_DUMP = 'D:\sql\bin\pg_dump.exe' # alebo vlastná cesta / pg_dump v PATH
+.\.venv\Scripts\python.exe manage.py duplicates
+.\.venv\Scripts\python.exe manage.py migrate
+$env:PORT='5000'
+$env:COOKIE_SECURE='0' # iba lokálne HTTP
+.\.venv\Scripts\python.exe serve.py
 ```
 
-Na Linuxe: `python3 -m venv .venv`, `.venv/bin/pip install -r requirements.txt`,
-`export DATABASE_URL='...'`, `export SECRET_KEY='...'`, `.venv/bin/python app.py`.
-Flask pri `python app.py` opakovateľne aplikuje schému; pri inom WSGI spustení
-aplikujte `schema.sql` vopred. Seed sa nikdy nespúšťa automaticky.
+Migrácia pred zmenou automaticky vytvorí custom-format backup do `.runtime/backups`. Ak záloha zlyhá, migrácia neprebehne. Normalizované duplicity migráciu zastavia, údaje nemaže. Výpis `duplicates` ukazuje skupiny ID, nie osobné údaje. Existujúce účty zostanú neaktívne: správca musí po overení vlastníka vydať aktivačný odkaz (pozri DEPLOYMENT.md). Heslá starých platných účtov sa nemenia. W2 seed s `!test-account-no-login` zámerne nemá prihlasovateľné heslo.
 
-## SQL a dáta
+`python app.py` je iba lokálny vývojový server, debug=False. Pre bežný beh použite `serve.py` / Waitress. WSGI import nespúšťa migrácie ani seed.
 
-- `schema.sql`: opakovateľná nedestruktívna migrácia existujúceho projektu.
-- `seed.sql`: explicitné TEST dáta, bez rezervácií a bez možnosti prihlásenia.
-- `schema_a_testovacie_udaje.sql`: samostatná schéma a snímka skutočne uložených
-  TEST údajov z overovania vrátane dvoch úspešných a jednej odmietnutej rezervácie.
-  Importujte iba do prázdnej databázy namiesto seedovania, napríklad
-  `psql -h localhost -U parking -d parking -v ON_ERROR_STOP=1 -f schema_a_testovacie_udaje.sql`.
-  Súbor nemení existujúce údaje zámerne, ale kolízia ID v neprázdnej DB import zastaví.
-- `evidence_query.sql`, `constraints_query.sql`: SELECT príkazy použité v SQL-kliente.
+## Bezpečný demo seed
 
-## Scenár a pravidlá
-
-1. Vyberte vozidlo, tarifu a budúci čas v pásme Europe/Bratislava.
-2. Aplikácia overí miesto voľné počas celého intervalu a vypočíta ponuku.
-3. Vyberte úspech alebo odmietnutie simulovanej platby. Nezadáva sa karta.
-4. Pri platbe sa kapacita overí znovu. Výsledok platby a rezervácia sa uložia
-   atomicky; úspech sa zobrazí až po commite.
-
-Cena = sadzba × počet začatých hodín. Používa sa Decimal, UTC a `TIMESTAMPTZ`.
-Interval je [začiatok, koniec); nadväzujúce rezervácie sú povolené. Maximum je 31 dní.
-Neexistujúce a nejednoznačné časy pri zmene letného času formulár odmietne.
-Podpísaná ponuka platí 15 minút; jej sadzba aj výsledná cena sa uložia do rezervácie.
-Zmena tarify preto nemení prijatú ponuku ani potvrdenú rezerváciu.
-
-Kapacita = počet aktívnych záznamov `parkovacie_miesto`. Každá potvrdená rezervácia
-má konkrétne miesto. PostgreSQL GiST EXCLUDE nedovolí prekrytie jedného miesta
-ani vozidla, aj pri zápise mimo aplikácie. Krátke simulované transakcie aplikácia
-serializuje advisory lockom a pridelené miesto zamkne. Priama konkurenčná kolízia
-sa bezpečne vráti ako konflikt, bez čiastočného uloženia platby.
-Deferred constraint trigger vyžaduje zodpovedajúcu platbu. Potvrdené rezervácie a
-výsledky platieb sú nemenné. Zamietnutá rezervácia nemá miesto a neblokuje kapacitu.
-Opakované odoslanie rovnakej ponuky vráti existujúci výsledok (UUID požiadavky).
-
-Ide o spoločný školský demonštrátor pôvodnej registrácie, bez prihlásenia a
-izolácie používateľských účtov. Výber vozidla a zobrazenie výsledkov sú spoločné.
-Rezervácie v tomto prototype sú označené `testovaci=true`; platba je vždy `simulacia`.
-
-## Testy
-
-Použite SAMOSTATNÚ PRÁZDNU databázu, nie pracovnú databázu so snímkami.
+Do samostatnej prezentačnej DB, až po migrácii:
 
 ```powershell
-$env:TEST_DATABASE_URL = 'postgresql://parking:VASE_HESLO@127.0.0.1:5432/parking_test'
+$env:DEMO_PASSWORD = 'ZVOLTE_VLASTNE_NAHODNE_HESLO_12_PLUS'
+.\.venv\Scripts\python.exe manage.py seed
+Remove-Item Env:DEMO_PASSWORD
+```
+
+Vytvorí syntetické účty `demo@example.invalid` a `admin@example.invalid`, ich vlastné vozidlá, dve demo miesta a tarifu. Opakovanie **nemení heslá existujúcich účtov**. Seed nevymýšľa aktuálne signály. Správca v `/admin` odošle meranie pre každé aktívne miesto; po 60 s bez signálu ponuka nebude dostupná. Pri prezentácii obnovujte merania ručne cez jasne označený simulátor.
+
+## Použitie
+
+`/login` → vlastný `/profil` → `/rezervacia` → päťminútová ponuka + samostatné držanie kapacity → úspech/odmietnutie simulovanej platby → vlastný detail a `/historia`. Cena používa skutočné sekundy a Decimal ROUND_HALF_UP na centy. Bratislava v UI, UTC v spojeniach s DB; DST nejednoznačnosti sa odmietajú.
+
+`/obsadenost` je verejný tabuľkový prehľad reálnych demo miest, obnovuje sa každých 5 s; nejde o mapu garáže. `/admin` je iba pre správcu: snímače, nové verzie sadzby, jednotlivé kroky prejazdu, refundácie, no-show a simulated outbox. Aktivácia e-mailu sa potvrdzuje POSTom s CSRF; odkaz je dostupný iba správcovi v outboxe. `/upozornenia` nastavuje fyzický ukazovateľ a email/push, bez reálnej dopravy.
+
+Miesto sa prideľuje vopred (obmedzenie S.07). Obsadený alebo neoverený cieľ pri vjazde znamená čakanie, nie fiktívne voľné miesto. Priebeh recognition → permission → opened → passage má štyri samostatné udalosti. Až passage zapisuje entry_at/exit_at. Prekročenie ostáva samostatným dlhom; pri neoverených snímačoch pri výjazde vznikne pending_assessment a bezpečný výjazd ostane povolený.
+
+## Automatizované testy
+
+Vytvorte **samostatnú testovaciu DB s názvom končiacim `_test`**; testy zmažú iba jej schému public. Nepoužívajte prezentačnú DB. URL nesmie byť rovnaká ako DATABASE_URL.
+
+```powershell
+$env:TEST_DATABASE_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/parking_w3_test'
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Testy vytvoria schému a testovacie záznamy. Na opakovanie použite novú prázdnu
-databázu. Výsledky reálneho behu, technické prostredie a popisy PNG sú v `OVERENIE.md`.
+Bez TEST_DATABASE_URL testy odmietnu pokračovať. Testy používajú skutočnú PostgreSQL, nie SQLite. `requirements-dev.txt` pridáva Playwright na reprodukciu browser dôkazov. Výsledky starých W2 testov v `OVERENIE.md`, `tests/realny_vysledok.txt` a pôvodné `screenshots/` sú výlučne historické. Nové dôkazy sú v `evidence/`.
+
+## Hosting / Linux
+
+Pozri `DEPLOYMENT.md`: rovnaké requirements, environment DATABASE_URL/SECRET_KEY/PORT, `python manage.py migrate` pred `python serve.py`, HTTPS cez hosting proxy a COOKIE_SECURE=1. `python scripts/release.py` vykoná test → backup/migrate → voliteľný provider deploy argv. Bez nakonfigurovaného deploy výslovne vypíše, že hosting nebol nasadený. GitHub CI je pripravené, ale jeho vzdialený beh ešte nebol spustený.
+
+Docker: `docker compose up --build`; kontajner webu pred WSGI spustením zavolá migrácie. Demo seed je stále explicitný. Docker build/run v tejto relácii NEBOL overený. Existujúci dbdata volume nikdy neodstraňujte cez `down -v`.
+
+## Schéma a zachovanie histórie
+
+`migrations/001_w2.sql` je pôvodná schéma, 002–005 sú zmeny W3. `schema.sql` je schema-only export zo skutočnej PostgreSQL 17.8 vrátane záznamov verzií migrácií, určený pre prázdnu DB. Na existujúcej DB používajte iba migrate. `schema_a_testovacie_udaje.sql` je historický W2 artefakt, nie aktuálny W3 deploy. Aktuálny diagram je odvodený z metadát DB v `evidence/DATABASE_ERD.mmd`.

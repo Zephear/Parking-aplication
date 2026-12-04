@@ -1,139 +1,288 @@
-"""Integration tests. Requires a dedicated, empty TEST_DATABASE_URL database."""
-import os
-import re
-import unittest
-import uuid
+"""W3 tests: reset only a dedicated database ending in _test."""
+import os,re,unittest,uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import datetime,timedelta,timezone
 from decimal import Decimal
 from pathlib import Path
-
+from unittest.mock import patch
 import psycopg2
+from psycopg2.extensions import parse_dsn
+from psycopg2.extras import RealDictCursor
+from werkzeug.security import generate_password_hash
+URL=os.environ['TEST_DATABASE_URL']
+if not parse_dsn(URL)['dbname'].endswith('_test') or URL==os.environ.get('DATABASE_URL'):
+    raise RuntimeError('Refusing to reset application database; use separate *_test DB')
+os.environ['DATABASE_URL']=URL
+os.environ.setdefault('SECRET_KEY','test-only-secret-key-000000000000000000')
+from app import app,db
+from manage import migrate
+from booking import ZONE,miestny_cas
+from pricing import cena,coefficient,validate_interval
+from reservations import offer,replace_vehicle
+from payments import confirm,cancel,settle_refund
+from capacity import observe,physical
+from passage import event,no_show
+from notifications import configure,dispatch
+from werkzeug.exceptions import Conflict,BadRequest
 
-os.environ['DATABASE_URL'] = os.environ['TEST_DATABASE_URL']
-from app import app, db, init_db
-from booking import cena
+class W3Tests(unittest.TestCase):
+ def sql(self,sql,args=(),one=False):
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   cur.execute(sql,args)
+   if cur.description: return cur.fetchone() if one else cur.fetchall()
+ def setUp(self):
+  app.config.update(TESTING=True)
+  self.sql('DROP SCHEMA public CASCADE; CREATE SCHEMA public'); migrate(URL)
+  self.now=datetime.now(timezone.utc); self.start=self.now+timedelta(hours=2); self.end=self.start+timedelta(hours=2)
+  h=generate_password_hash('test-password-123')
+  for i,role in [(1,'user'),(2,'user'),(3,'admin')]:
+   self.sql('INSERT INTO pouzivatel(id,meno,email,telefon,heslo_hash,rola,aktivny) VALUES(%s,%s,%s,%s,%s,%s,true)',(i,'TEST '+str(i),f'{i}@example.invalid','TEST',h,role))
+   self.sql('INSERT INTO vozidlo(id,pouzivatel_id,evc) VALUES(%s,%s,%s)',(i,i,f'TEST00{i}'))
+  self.sql("SELECT setval('pouzivatel_id_seq',3),setval('vozidlo_id_seq',3)")
+  self.sql("INSERT INTO parkovacie_miesto(oznacenie) VALUES('TEST-A01'),('TEST-A02'); INSERT INTO tarifa(nazov,cena_za_hodinu) VALUES('TEST',2.50); INSERT INTO tariff_version(tarifa_id,rate) VALUES(1,2.50)")
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   for slot in (1,2): observe(cur,str(uuid.uuid4()),slot,False,datetime.now(timezone.utc))
+ def client(self,uid=1):
+  c=app.test_client(); c.get('/login')
+  with c.session_transaction() as s:
+   if uid: s['uid']=uid
+   s['csrf']='test-csrf'
+  return c
+ def post(self,c,path,**data): return c.post(path,data={'csrf':'test-csrf',**data})
+ def q(self,uid=1,vid=None,start=None,end=None,immediate=False):
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: return offer(cur,uid,vid or uid,1,start or self.start,end or self.end,immediate)
+ def pay(self,q,uid=1,decision='uspech',**kw):
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: return confirm(cur,uid,q['id'],decision,**kw)
+ def passage(self,rid,direction,now):
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   for stage in ('recognition','permission','opened','passage'): event(cur,str(uuid.uuid4()),rid,'TEST001',direction,stage,now=now)
 
+ def test_TC_01_P_registration_activation(self):
+  c=self.client(None)
+  r=self.post(c,'/',meno='TEST new',email=' NEW@EXAMPLE.INVALID ',telefon='TEST',heslo='test-password-123',evc=' new 001 ')
+  self.assertEqual(r.status_code,302)
+  u=self.sql("SELECT * FROM pouzivatel WHERE email='new@example.invalid'",one=True); self.assertFalse(u['aktivny'])
+  link=self.sql('SELECT body FROM outbox WHERE user_id=%s',(u['id'],),True)['body'].split(': ',1)[1]
+  self.assertEqual(self.post(c,link).status_code,302); self.assertEqual(self.post(c,link).status_code,400)
+  self.assertEqual(self.client().get('/admin/outbox').status_code,403)
+ def test_TC_01_N_duplicate(self):
+  self.post(self.client(None),'/',meno='TEST',email=' 1@EXAMPLE.INVALID ',telefon='TEST',heslo='test-password',evc='OTHER')
+  self.assertEqual(self.sql('SELECT count(*) n FROM pouzivatel',one=True)['n'],3)
+  self.assertEqual(self.sql('SELECT count(*) n FROM vozidlo',one=True)['n'],3)
+ def test_TC_02_P_login(self):
+  c=self.client(None); self.assertEqual(self.post(c,'/login',email='1@example.invalid',heslo='test-password-123').status_code,302)
+  self.assertIn('1@example.invalid',c.get('/profil').text)
+  self.assertEqual(c.get('/pouzivatelia').status_code,403); self.assertEqual(self.client(3).get('/pouzivatelia').status_code,200)
+ def test_TC_02_N_lockout(self):
+  c=self.client(None)
+  for _ in range(5): self.post(c,'/login',email='1@example.invalid',heslo='bad')
+  r=self.sql('SELECT failures,locked_until FROM pouzivatel WHERE id=1',one=True)
+  self.assertEqual(r['failures'],5); self.assertGreater((r['locked_until']-datetime.now(timezone.utc)).total_seconds(),890)
+  self.assertEqual(self.post(c,'/login',email='1@example.invalid',heslo='test-password-123').status_code,200)
+  self.sql("UPDATE pouzivatel SET locked_until=now()-interval '1 second' WHERE id=1")
+  self.assertEqual(self.post(c,'/login',email='1@example.invalid',heslo='test-password-123').status_code,302)
+  self.assertEqual(self.sql('SELECT failures FROM pouzivatel WHERE id=1',one=True)['failures'],0)
+ def test_TC_03_P_profile(self):
+  c=self.client(); self.assertEqual(self.post(c,'/profil',telefon='NEW').status_code,302)
+  self.assertEqual(self.post(c,'/vozidlo',evc=' new 01 ').status_code,302)
+  self.assertEqual(self.sql('SELECT evc FROM vozidlo WHERE pouzivatel_id=1 ORDER BY id DESC',one=True)['evc'],'NEW01')
+  self.assertIn('NEW',c.get('/profil').text)
+ def test_TC_03_N_foreign_vehicle(self):
+  self.assertEqual(self.post(self.client(2),'/vozidlo/1/delete').status_code,404)
+  self.assertTrue(self.sql('SELECT aktivne FROM vozidlo WHERE id=1',one=True)['aktivne'])
+ def test_TC_04_P_physical(self):
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: observe(cur,str(uuid.uuid4()),1,True,datetime.now(timezone.utc))
+  self.assertIn('50.00 %',app.test_client().get('/obsadenost').text)
+ def test_TC_04_N_stale(self):
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   rows,pct=physical(cur,self.now+timedelta(seconds=61)); self.assertIsNone(pct); self.assertTrue(all(r['state']=='neoverené' for r in rows))
+ def test_TC_05_P_booking(self):
+  rid=self.pay(self.q()); r=self.sql('SELECT * FROM rezervacia WHERE id=%s',(rid,),True)
+  self.assertEqual(r['stav'],'potvrdena'); self.assertEqual(r['cena'],Decimal('4.50'))
+  self.assertEqual(self.sql('SELECT suma FROM platba WHERE rezervacia_id=%s',(rid,),True)['suma'],r['cena'])
+ def test_TC_05_N_full(self):
+  self.pay(self.q()); self.pay(self.q(2),2)
+  with self.assertRaises(Conflict): self.q(3)
+  self.assertEqual(self.sql('SELECT count(*) n FROM platba',one=True)['n'],2)
+ def test_TC_06_P_details(self):
+  rid=self.pay(self.q()); r=self.client().get(f'/rezervacia/{rid}')
+  self.assertEqual(r.status_code,200); self.assertIn('TEST-A01',r.text); self.assertIn('4.50',r.text)
+ def test_TC_06_N_foreign_detail(self):
+  rid=self.pay(self.q()); self.assertEqual(self.client(2).get(f'/rezervacia/{rid}').status_code,404)
+  self.assertEqual(self.post(self.client(2),f'/rezervacia/{rid}/cancel').status_code,404)
+ def test_TC_07_P_idempotency(self):
+  q=self.q(); rid=self.pay(q); self.assertEqual(self.pay(q,decision='odmietnutie'),rid)
+  self.assertEqual(self.sql('SELECT count(*) n FROM platba',one=True)['n'],1)
+ def test_TC_07_N_decline(self):
+  q=self.q(); rid=self.pay(q,decision='odmietnutie'); self.assertEqual(self.pay(q),rid)
+  self.assertEqual(self.sql('SELECT stav,miesto_id FROM rezervacia WHERE id=%s',(rid,),True),{'stav':'zamietnuta','miesto_id':None})
+  self.assertEqual(self.sql('SELECT stav FROM platba',one=True)['stav'],'odmietnuta'); self.pay(self.q())
+ def test_TC_08_P_cancel(self):
+  rid=self.pay(self.q())
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   cancel(cur,rid,1); cancel(cur,rid,1); cur.execute('SELECT * FROM refund'); r=cur.fetchone(); settle_refund(cur,r['id'],True)
+  self.assertEqual(r['amount'],Decimal('4.50')); self.assertEqual(self.sql('SELECT status FROM refund',one=True)['status'],'success')
+  self.assertEqual(self.sql('SELECT stav FROM rezervacia',one=True)['stav'],'zrusena')
+ def test_TC_08_N_started(self):
+  rid=self.pay(self.q())
+  with self.assertRaises(Conflict):
+   with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: cancel(cur,rid,1,self.start)
+  self.assertEqual(self.sql('SELECT count(*) n FROM refund',one=True)['n'],0)
+ def test_TC_09_P_notifications(self):
+  self.assertEqual(self.post(self.client(),'/upozornenia',threshold='80',channel='email').status_code,200)
+  self.assertEqual(self.sql('SELECT threshold,channel FROM notification_setting',one=True),{'threshold':80,'channel':'email'})
+ def test_TC_09_N_threshold(self):
+  c=self.client(); self.post(c,'/upozornenia',threshold='80',channel='email')
+  self.assertEqual(self.post(c,'/upozornenia',threshold='101',channel='email').status_code,400)
+  self.assertEqual(self.sql('SELECT threshold FROM notification_setting',one=True)['threshold'],80)
+ def test_TC_10_P_history(self):
+  self.pay(self.q()); self.pay(self.q(2),2)
+  r=self.client().get('/historia?min=4&max=5&sort=price&from='+self.start.date().isoformat()+'&to='+self.start.date().isoformat())
+  self.assertEqual(r.status_code,200); self.assertIn('TEST001',r.text); self.assertNotIn('TEST002',r.text)
+ def test_TC_10_N_filters(self): self.assertEqual(self.client().get('/historia?min=100&max=10').status_code,400)
+ def test_TC_11_P_entry(self):
+  rid=self.pay(self.q()); t=self.start; self.sql('UPDATE sensor_state SET observed_at=%s',(t,))
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   for stage in ('recognition','permission','opened'): event(cur,str(uuid.uuid4()),rid,'TEST001','entry',stage,now=t)
+   cur.execute('SELECT entry_at FROM rezervacia'); self.assertIsNone(cur.fetchone()['entry_at'])
+   eid=str(uuid.uuid4()); event(cur,eid,rid,'TEST001','entry','passage',now=t); event(cur,eid,rid,'TEST001','entry','passage',now=t)
+  self.assertEqual(self.sql('SELECT stav,entry_at FROM rezervacia',one=True),{'stav':'prebieha','entry_at':t})
+ def test_TC_11_N_occupied(self):
+  rid=self.pay(self.q()); self.sql('UPDATE sensor_state SET occupied=true,observed_at=%s',(self.start,))
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: event(cur,str(uuid.uuid4()),rid,'TEST001','entry','recognition',now=self.start)
+  with self.assertRaises(Conflict):
+   with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: event(cur,str(uuid.uuid4()),rid,'TEST001','entry','permission',now=self.start)
+  self.assertIsNone(self.sql('SELECT entry_at FROM rezervacia',one=True)['entry_at'])
+ def test_TC_12_P_exit(self):
+  rid=self.pay(self.q()); self.sql('UPDATE sensor_state SET observed_at=%s',(self.start,))
+  self.passage(rid,'entry',self.start); self.passage(rid,'exit',self.end-timedelta(seconds=1))
+  self.assertEqual(self.sql('SELECT stav FROM rezervacia',one=True)['stav'],'ukoncena')
+  self.assertEqual(self.sql('SELECT count(*) n FROM debt',one=True)['n'],0)
+ def test_TC_12_N_safe_exit_debt(self):
+  rid=self.pay(self.q()); self.sql('UPDATE sensor_state SET observed_at=%s',(self.start,))
+  self.passage(rid,'entry',self.start)
+  self.sql('UPDATE sensor_state SET observed_at=%s',(self.end+timedelta(hours=1),))
+  self.passage(rid,'exit',self.end+timedelta(hours=1))
+  self.assertEqual(self.sql('SELECT status,amount FROM debt',one=True),{'status':'unpaid','amount':Decimal('2.25')})
+  self.assertEqual(self.sql('SELECT cena FROM rezervacia',one=True)['cena'],Decimal('4.50'))
+ def test_TC_13_P_tariff(self):
+  self.pay(self.q()); self.assertEqual(self.post(self.client(3),'/admin',action='tariff',tariff=1,rate='9',bands='0,30,70,90,100').status_code,302)
+  self.assertEqual(self.q(2)['amount'],Decimal('16.20')); self.assertEqual(self.sql('SELECT cena FROM rezervacia',one=True)['cena'],Decimal('4.50'))
+ def test_TC_13_N_invalid_tariff(self):
+  c=self.client(3)
+  for data in [dict(rate='0',bands='0,30,70,90,100'),dict(rate='3',bands='0,40,30,100')]: self.assertEqual(self.post(c,'/admin',action='tariff',tariff=1,**data).status_code,400)
+  self.assertEqual(self.sql('SELECT count(*) n FROM tariff_version',one=True)['n'],1)
 
-class BookingTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        app.config.update(TESTING=True)
-        init_db()
-        with db() as conn, conn.cursor() as cur:
-            cur.execute(Path('seed.sql').read_text(encoding='utf-8-sig'))
-            cur.execute("SELECT v.id FROM vozidlo v JOIN pouzivatel p ON p.id=v.pouzivatel_id WHERE p.email='student.test@example.invalid' ORDER BY v.id")
-            cls.vehicles=[r[0] for r in cur.fetchall()]
-            cur.execute('SELECT id FROM tarifa ORDER BY id LIMIT 1')
-            cls.tariff=cur.fetchone()[0]
-        cls.base=(datetime.now(timezone.utc)+timedelta(days=60)).replace(hour=10, minute=0,second=0,microsecond=0)
-
-    def form(self, vehicle=0, day=0, minute=0):
-        start=self.base+timedelta(days=day,minutes=minute)
-        # UTC to Bratislava for actual application form.
-        from booking import ZONE
-        return dict(vozidlo=str(self.vehicles[vehicle]),tarifa=str(self.tariff),
-                    zaciatok=start.astimezone(ZONE).strftime('%Y-%m-%dT%H:%M'),
-                    koniec=(start+timedelta(hours=2)).astimezone(ZONE).strftime('%Y-%m-%dT%H:%M'))
-
-    def quote(self, client, vehicle=0, day=0, minute=0):
-        client.get('/rezervacia')
-        with client.session_transaction() as s: csrf=s['csrf']
-        response=client.post('/rezervacia',data=dict(self.form(vehicle,day,minute),csrf=csrf))
-        self.assertEqual(response.status_code,200)
-        token=re.search(r'name="token" value="([^"]+)"',response.get_data(as_text=True))
-        self.assertIsNotNone(token,response.get_data(as_text=True))
-        return dict(token=token[1],csrf=csrf)
-
-    def pay(self,client,q,decision='uspech'):
-        return client.post('/platba',data=dict(q,rozhodnutie=decision),follow_redirects=True)
-
-    def test_01_templates_registration(self):
-        c=app.test_client()
-        for route in ['/','/pouzivatelia','/rezervacia']:
-            self.assertEqual(c.get(route).status_code,200)
-        with c.session_transaction() as s: csrf=s['csrf']
-        r=c.post('/',data=dict(csrf=csrf,meno='TEST registrácia',email=f'{uuid.uuid4()}@example.invalid',telefon='TEST',heslo='test-password-only',evc='REGTEST'),follow_redirects=True)
-        self.assertIn('Registrácia úspešná',r.get_data(as_text=True))
-
-    def test_02_success_and_idempotency(self):
-        c=app.test_client(); q=self.quote(c,day=2)
-        r=self.pay(c,q)
-        self.assertIn('Rezervácia potvrdená',r.get_data(as_text=True))
-        again=self.pay(c,q)
-        self.assertEqual(r.request.path,again.request.path)
-        with db() as conn, conn.cursor() as cur:
-            cur.execute("SELECT count(*) FROM rezervacia r JOIN platba p ON p.rezervacia_id=r.id WHERE r.stav='potvrdena' AND p.stav='uspesna' AND r.id=%s",(int(r.request.path.split('/')[-1]),))
-            self.assertEqual(cur.fetchone()[0],1)
-
-    def test_03_decline_frees_capacity(self):
-        c=app.test_client(); q=self.quote(c,day=3)
-        r=self.pay(c,q,'odmietnutie')
-        self.assertIn('Platba odmietnutá',r.get_data(as_text=True))
-        with db() as conn, conn.cursor() as cur:
-            cur.execute('SELECT stav,miesto_id FROM rezervacia WHERE id=%s',(int(r.request.path.split('/')[-1]),))
-            self.assertEqual(cur.fetchone(),('zamietnuta',None))
-        self.assertIn('Rezervácia potvrdená', self.pay(c,self.quote(c,day=3)).get_data(as_text=True))
-
-    def test_04_concurrent_last_slot_and_capacity(self):
-        a,b,c=app.test_client(),app.test_client(),app.test_client()
-        self.pay(a,self.quote(a,0,4))
-        qb,qc=self.quote(b,1,4),self.quote(c,2,4)
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            results=list(pool.map(lambda x:self.pay(*x),[(b,qb),(c,qc)]))
-        self.assertEqual(sorted(r.status_code for r in results),[200,409])
-        with db() as conn, conn.cursor() as cur:
-            cur.execute("SELECT count(*) FROM rezervacia WHERE zaciatok=%s AND stav='potvrdena'",(self.base+timedelta(days=4),))
-            self.assertEqual(cur.fetchone()[0],2)
-        with c.session_transaction() as s: csrf=s['csrf']
-        r=c.post('/rezervacia',data=dict(self.form(2,4),csrf=csrf))
-        self.assertEqual(r.status_code,409)
-
-    def test_05_frozen_quote_and_confirmed_price(self):
-        c=app.test_client(); q=self.quote(c,day=5)
-        try:
-            with db() as conn, conn.cursor() as cur:
-                cur.execute('UPDATE tarifa SET cena_za_hodinu=9 WHERE id=%s',(self.tariff,))
-            r=self.pay(c,q); rid=int(r.request.path.split('/')[-1])
-            with db() as conn, conn.cursor() as cur:
-                cur.execute('SELECT cena,sadzba FROM rezervacia WHERE id=%s',(rid,))
-                self.assertEqual(cur.fetchone(),(Decimal('5.00'),Decimal('2.50')))
-            with self.assertRaises(psycopg2.errors.CheckViolation):
-                with db() as conn, conn.cursor() as cur:
-                    cur.execute('UPDATE rezervacia SET cena=18,sadzba=9 WHERE id=%s',(rid,))
-        finally:
-            with db() as conn, conn.cursor() as cur:
-                cur.execute('UPDATE tarifa SET cena_za_hodinu=2.50 WHERE id=%s',(self.tariff,))
-
-    def test_06_database_guards(self):
-        c=app.test_client(); r=self.pay(c,self.quote(c,day=6)); rid=int(r.request.path.split('/')[-1])
-        with self.assertRaises(psycopg2.errors.ExclusionViolation):
-            with db() as conn, conn.cursor() as cur:
-                cur.execute("INSERT INTO rezervacia (poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav) SELECT %s,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav FROM rezervacia WHERE id=%s",(str(uuid.uuid4()),rid))
-        with self.assertRaises(psycopg2.errors.CheckViolation):
-            with db() as conn, conn.cursor() as cur:
-                cur.execute("INSERT INTO rezervacia (poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav) SELECT %s,vozidlo_id,miesto_id,tarifa_id,zaciatok+interval '10 days',koniec+interval '10 days',sadzba,cena,stav FROM rezervacia WHERE id=%s",(str(uuid.uuid4()),rid))
-        with self.assertRaises(psycopg2.errors.CheckViolation):
-            with db() as conn, conn.cursor() as cur:
-                cur.execute('DELETE FROM platba WHERE rezervacia_id=%s',(rid,))
-
-    def test_07_boundary_and_vehicle_overlap(self):
-        c=app.test_client(); self.pay(c,self.quote(c,day=7))
-        with c.session_transaction() as s: csrf=s['csrf']
-        r=c.post('/rezervacia',data=dict(self.form(0,7,30),csrf=csrf))
-        self.assertNotIn('name="token"',r.get_data(as_text=True))
-        self.assertIn('Rezervácia potvrdená',self.pay(c,self.quote(c,0,7,120)).get_data(as_text=True))
-
-    def test_08_invalid_csrf_quote_and_time(self):
-        c=app.test_client()
-        self.assertEqual(c.post('/platba',data={}).status_code,400)
-        q=self.quote(c,day=8); q['token']+='tampered'
-        self.assertEqual(self.pay(c,q).status_code,400)
-        from booking import miestny_cas
-        for value in ['2027-03-28T02:30','2027-10-31T02:30']:
-            with self.assertRaises(ValueError): miestny_cas(value)
-        start=self.base
-        self.assertEqual(cena(Decimal('2.50'),start,start+timedelta(minutes=61)),Decimal('5.00'))
-        with self.assertRaises(ValueError): cena(Decimal('2.50'),start,start)
+ def test_regression_time_DST_price_bands(self):
+  for mins,valid in [(29,False),(30,True),(10080,True),(10081,False)]:
+   if valid: validate_interval(self.start,self.start+timedelta(minutes=mins),self.now)
+   else:
+    with self.assertRaises(ValueError): validate_interval(self.start,self.start+timedelta(minutes=mins),self.now)
+  validate_interval(self.now+timedelta(days=30),self.now+timedelta(days=30,hours=1),self.now)
+  for start in [self.now-timedelta(seconds=1),self.now+timedelta(days=30,seconds=1)]:
+   with self.assertRaises(ValueError): validate_interval(start,start+timedelta(hours=1),self.now)
+  for t in ['2027-03-28T02:30','2027-10-31T02:30']:
+   with self.assertRaises(ValueError): miestny_cas(t)
+  self.assertEqual(cena(Decimal('2.50'),self.start,self.start+timedelta(minutes=61)),Decimal('2.54'))
+  self.assertEqual([coefficient(x) for x in ['29.99','30','69.99','70','89.99','90','100']],list(map(Decimal,['.9','1','1','1.25','1.25','1.5','1.5'])))
+ def test_regression_csrf_owner_http(self):
+  c=self.client(); self.assertEqual(c.post('/platba').status_code,400)
+  self.assertEqual(self.post(c,'/platba',token='tampered',rozhodnutie='uspech').status_code,400)
+  data=dict(tarifa=1,zaciatok=self.start.astimezone(ZONE).strftime('%Y-%m-%dT%H:%M'),koniec=self.end.astimezone(ZONE).strftime('%Y-%m-%dT%H:%M'))
+  self.assertEqual(self.post(c,'/rezervacia',vozidlo=2,**data).status_code,404)
+  r=self.post(c,'/rezervacia',vozidlo=1,**data); token=re.search(r'name="token" value="([^"]+)"',r.text)[1]
+  self.assertEqual(self.post(self.client(2),'/platba',token=token,rozhodnutie='uspech').status_code,404)
+  self.assertEqual(self.post(c,'/platba',token=token,rozhodnutie='uspech',cena='0.01').status_code,302)
+ def test_regression_TTL_and_expired_hold(self):
+  q=self.q()
+  class Future(datetime):
+   @classmethod
+   def now(cls,tz=None): return q['expires_at']+timedelta(seconds=1)
+  with patch('payments.datetime',Future):
+   with self.assertRaises(BadRequest): self.pay(q)
+  self.sql("UPDATE capacity_hold SET expires_at=now()-interval '1 second'"); q2=self.q(2); self.assertEqual(q2['slot_id'],q['slot_id'])
+  with self.assertRaises(Conflict): self.pay(q)
+ def test_regression_last_slot_race(self):
+  self.pay(self.q())
+  def reserve(uid):
+   try: return self.pay(self.q(uid),uid)
+   except Conflict: return None
+  with ThreadPoolExecutor(2) as pool: results=list(pool.map(reserve,[2,3]))
+  self.assertEqual(sum(r is not None for r in results),1)
+  self.assertEqual(self.sql("SELECT count(*) n FROM rezervacia WHERE stav='potvrdena'",one=True)['n'],2)
+ def test_regression_rollback(self):
+  q=self.q()
+  with self.assertRaises(RuntimeError): self.pay(q,fail_after_reservation=True)
+  self.assertEqual(self.sql('SELECT count(*) n FROM rezervacia',one=True)['n'],0)
+  self.assertEqual(self.sql('SELECT count(*) n FROM platba',one=True)['n'],0); self.pay(q)
+ def test_regression_database_guards(self):
+  rid=self.pay(self.q())
+  for sql,args in [('UPDATE rezervacia SET cena=99 WHERE id=%s',(rid,)),('DELETE FROM platba WHERE rezervacia_id=%s',(rid,)),('UPDATE tariff_version SET rate=99',()),("UPDATE rezervacia SET stav='ukoncena' WHERE id=%s",(rid,))]:
+   with self.assertRaises(psycopg2.errors.CheckViolation): self.sql(sql,args)
+  with self.assertRaises(psycopg2.errors.ExclusionViolation):
+   self.sql('INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav,formula_version,tariff_version_id,coefficient,occupancy,quote_expires_at) SELECT %s,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav,formula_version,tariff_version_id,coefficient,occupancy,quote_expires_at FROM rezervacia WHERE id=%s',(str(uuid.uuid4()),rid))
+  with self.assertRaises(psycopg2.errors.CheckViolation): self.sql("INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav) VALUES(%s,2,2,1,%s,%s,2.50,5,'potvrdena')",(str(uuid.uuid4()),self.start,self.end))
+ def test_regression_adjacent_replacement(self):
+  rid=self.pay(self.q()); self.pay(self.q(start=self.end,end=self.end+timedelta(hours=1)))
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   cur.execute("INSERT INTO vozidlo(pouzivatel_id,evc) VALUES(1,'NEWCAR') RETURNING id"); vid=cur.fetchone()['id']; replace_vehicle(cur,rid,1,vid)
+  self.assertEqual(self.sql('SELECT vozidlo_id FROM rezervacia WHERE id=%s',(rid,),True)['vozidlo_id'],vid)
+  self.assertEqual(self.post(self.client(),f'/vozidlo/{vid}/delete').status_code,409)
+ def test_regression_sensor_order_dedup(self):
+  t=datetime.now(timezone.utc)
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   eid=str(uuid.uuid4()); observe(cur,eid,1,True,t); observe(cur,eid,1,True,t); observe(cur,str(uuid.uuid4()),1,False,t-timedelta(seconds=10))
+   cur.execute('SELECT occupied FROM sensor_state WHERE slot_id=1'); self.assertTrue(cur.fetchone()['occupied'])
+   configure(cur,1,20,'email'); self.assertEqual(dispatch(cur),1); self.assertEqual(dispatch(cur),0)
+ def test_regression_noshow_half_refund(self):
+  rid=self.pay(self.q())
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: cancel(cur,rid,1,self.start-timedelta(minutes=59))
+  self.assertEqual(self.sql('SELECT amount FROM refund',one=True)['amount'],Decimal('2.25'))
+  rid=self.pay(self.q()); t=self.start+timedelta(minutes=16)
+  with self.assertRaises(Conflict):
+   with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: no_show(cur,rid,t)
+  self.sql('UPDATE sensor_state SET observed_at=%s',(t,))
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: no_show(cur,rid,t)
+  self.assertEqual(self.sql('SELECT stav FROM rezervacia WHERE id=%s',(rid,),True)['stav'],'prepadnuta')
+ def test_regression_immediate(self): self.pay(self.q(start=self.now-timedelta(hours=1),end=datetime.now(timezone.utc)+timedelta(hours=1),immediate=True))
+ def test_regression_refund_limits(self):
+  rid=self.pay(self.q())
+  payment=self.sql('SELECT id FROM platba WHERE rezervacia_id=%s',(rid,),True)['id']
+  with self.assertRaises(psycopg2.errors.CheckViolation): self.sql("INSERT INTO refund(payment_id,amount,status) VALUES(%s,99,'success')",(payment,))
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: cancel(cur,rid,1)
+  with self.assertRaises(psycopg2.errors.UniqueViolation): self.sql("INSERT INTO refund(payment_id,amount,status) VALUES(%s,1,'success')",(payment,))
+ def test_regression_stale_quote_and_cross_hold(self):
+  q=self.q()
+  with self.assertRaises(psycopg2.errors.ExclusionViolation):
+   self.sql("INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav) VALUES(%s,2,1,1,%s,%s,2.50,5,'potvrdena')",(str(uuid.uuid4()),self.start,self.end))
+  self.sql('UPDATE sensor_state SET observed_at=observed_at-interval \'61 seconds\'')
+  with self.assertRaises(Conflict): self.q(2)
+ def test_regression_exit_current_tariff_and_pending(self):
+  rid=self.pay(self.q()); self.sql('UPDATE sensor_state SET observed_at=%s',(self.start,)); self.passage(rid,'entry',self.start)
+  self.sql('INSERT INTO tariff_version(tarifa_id,rate) VALUES(1,10)')
+  self.sql('UPDATE sensor_state SET observed_at=%s',(self.end+timedelta(hours=1),))
+  self.passage(rid,'exit',self.end+timedelta(hours=1))
+  self.assertEqual(self.sql('SELECT amount FROM debt',one=True)['amount'],Decimal('9.00'))
+  # A second arrival with unverifiable exit occupancy still leaves safely.
+  self.sql('UPDATE sensor_state SET observed_at=now()')
+  s=self.end+timedelta(hours=2); rid=self.pay(self.q(start=s,end=s+timedelta(hours=1)))
+  self.sql('UPDATE sensor_state SET observed_at=%s',(s,)); self.passage(rid,'entry',s)
+  self.passage(rid,'exit',s+timedelta(hours=2))
+  self.assertEqual(self.sql('SELECT amount,status FROM debt WHERE reservation_id=%s',(rid,),True),{'amount':None,'status':'pending_assessment'})
+ def test_regression_duplicate_migration_atomic(self):
+  self.sql('DROP SCHEMA public CASCADE; CREATE SCHEMA public'); self.sql(Path('migrations/001_w2.sql').read_text(encoding='utf-8-sig'))
+  self.sql("INSERT INTO pouzivatel(meno,email,telefon,heslo_hash) VALUES('TEST','same@example.invalid','TEST','!none'),('TEST','SAME@example.invalid','TEST','!none')")
+  with self.assertRaises(psycopg2.Error): migrate(URL)
+  self.assertEqual(self.sql('SELECT count(*) n FROM pouzivatel',one=True)['n'],2)
+  self.assertEqual(self.sql("SELECT count(*) n FROM information_schema.columns WHERE table_name='pouzivatel' AND column_name='rola'",one=True)['n'],0)
+ def test_regression_old_migration(self):
+  self.sql('DROP SCHEMA public CASCADE; CREATE SCHEMA public'); self.sql(Path('migrations/001_w2.sql').read_text(encoding='utf-8-sig'))
+  self.sql("INSERT INTO pouzivatel VALUES(1,'TEST old','old@example.invalid','TEST','!no-login',0,now()); INSERT INTO vozidlo VALUES(1,1,'OLD001'); INSERT INTO parkovacie_miesto VALUES(1,'OLD',true); INSERT INTO tarifa VALUES(1,'OLD',2.50,'EUR',true)")
+  with db() as c,c.cursor() as cur:
+   cur.execute("INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav) VALUES(%s,1,1,1,%s,%s,2.50,5,'potvrdena') RETURNING id",(str(uuid.uuid4()),self.start,self.start+timedelta(minutes=61)))
+   rid=cur.fetchone()[0]; cur.execute("INSERT INTO platba(rezervacia_id,suma,stav) VALUES(%s,5,'uspesna')",(rid,))
+  migrate(URL); migrate(URL)
+  self.assertEqual(self.sql('SELECT cena,formula_version FROM rezervacia',one=True),{'cena':Decimal('5.00'),'formula_version':1})
+  self.assertEqual(self.sql('SELECT evc FROM vozidlo',one=True)['evc'],'OLD001')
 
 if __name__=='__main__': unittest.main(verbosity=2)
