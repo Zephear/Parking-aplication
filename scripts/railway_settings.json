@@ -1,0 +1,15 @@
+{
+  "serviceId": "1cfdcfbb-7864-4763-bd18-93825f714ab7",
+  "environmentId": "fc179bcf-16da-4156-a26a-300ad1bab0da",
+  "input": {
+    "builder": "RAILPACK",
+    "dockerfilePath": "Dockerfile",
+    "startCommand": "python launch.py",
+    "healthcheckPath": "/healthz",
+    "healthcheckTimeout": 180,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 5,
+    "numReplicas": 1,
+    "sleepApplication": false
+  }
+}

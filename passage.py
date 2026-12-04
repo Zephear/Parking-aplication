@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from flask import abort
 from accounts import normalize_plate
-from capacity import lock, physical
+from capacity import lock, physical, assign
 from pricing import coefficient
 
 STAGES=('recognition','permission','opened','passage')
@@ -28,6 +28,9 @@ def event(cur,event_id,rid,plate,direction,stage,extra_paid=False,now=None):
     if direction=='entry':
         if r['stav']!='potvrdena' or not r['zaciatok']<=now<r['koniec']: abort(409,'Vjazd mimo platnej rezervácie.')
         if index>=1:
+            assigned=assign(cur,rid,now,login_trigger=True)
+            if assigned is None: abort(409,'Žiadne overené voľné miesto. Čakajte alebo požiadajte o plnú refundáciu.')
+            r['miesto_id']=assigned
             rows,_=physical(cur,now)
             slot=next((x for x in rows if x['id']==r['miesto_id']),None)
             if not slot or slot['state']!='voľné': abort(409,'Miesto nie je overené ako voľné. Čakajte na správcu; vjazd nepovolený.')
@@ -43,7 +46,7 @@ def event(cur,event_id,rid,plate,direction,stage,extra_paid=False,now=None):
                 # Overtime is separate from the original financial snapshot.
                 cur.execute('SELECT * FROM tariff_version WHERE tarifa_id=%s ORDER BY id DESC LIMIT 1',(r['tarifa_id'],))
                 tariff=cur.fetchone(); _,occupancy=physical(cur,now)
-                factor=coefficient(occupancy) if occupancy is not None else None
+                factor=coefficient(occupancy,tariff['bands']) if occupancy is not None and tariff else None
                 amount=(tariff['rate']*factor*Decimal(str((now-r['koniec']).total_seconds()))/3600).quantize(Decimal('.01'),rounding=ROUND_HALF_UP) if tariff and factor else None
                 if amount is None or amount>0:
                     status='pending_assessment' if amount is None else 'paid_simulated' if extra_paid else 'unpaid'

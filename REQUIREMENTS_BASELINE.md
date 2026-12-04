@@ -116,3 +116,7 @@ UC.10 Prezrieť históriu Vodič zobrazí a filtruje vlastné záznamy.
 UC.11 Vstúpiť do garáže Vodič s oprávnením prejde rampou.
 UC.12 Opustiť garáž Vodič vyjde a zistí prípadný doplatok.
 UC.13 Spravovať cenové tarify Správca vydá novú verziu tarify.
+
+## Doplnenie realizácie pre obhajobu (ID ostávajú zachované)
+
+Pôvodné texty vyššie sa nemenia. S.07 teraz používa intervalovú kapacitu a neskoré fyzicky overené pridelenie; S.08 plán obsahuje podlažie/polohu/stav. S.10 verzie obsahujú editovateľné validované pásma. S.12 má simulované dobitie, nemenný denník, atómové čerpanie a refundáciu do pôvodného spôsobu. S.14/16/17 spracúva opakovateľný periodický tick a samostatne ovládaný explicitný simulátor signálu. S.20 podporuje bezpečnú alternatívu alebo čakanie/plnú refundáciu. Plnenie konkrétnych bodov a zvyšné rozdiely sú v FINAL_AUDIT.md; uvedenie obmedzenia neznamená splnenie požiadavky.

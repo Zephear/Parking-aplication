@@ -5,3 +5,6 @@ __pycache__
 .git
 deliverables
 screenshots
+.vscode
+evidence
+tests

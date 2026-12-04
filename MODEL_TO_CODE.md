@@ -20,6 +20,19 @@ Jeden modulárny Flask proces, spoločná PostgreSQL; nejde o mikroslužby. Tabu
 - Formula 1 = historické začaté hodiny; formula 2 = sekundy/3600 × sadzba × koeficient. História sa neprepočítava. Stavové prechody nemôžu zmeniť finančný snapshot.
 - Refund odkazuje na úspešnú pôvodnú platbu; UNIQUE payment_id povoľuje iba jednu refundáciu, teda žiadne viacnásobné čiastkové refundácie/retry po declined. Pending → success/declined nemení pôvodnú platbu. Výjazd má aktuálny tarifný snapshot v debt; pri nedôveryhodnej obsadenosti pending_assessment.
 
-## Obmedzenia
+## Dokončenie pre obhajobu W3 (aktuálna realizácia)
 
-S.07: skoré pridelenie konkrétneho miesta, bez polohy a neskorého prideľovania. S.08: iba tabuľka označení, bez podlažia/mapy. S.10: nové verzie sadzby, cenové pásma/koeficienty sú pevné podľa W3, bez ľubovoľného editora pásiem. S.12: kredit mimo prototypu. M5 pri obsadenom mieste bezpečne ponúka čakanie, bez automatického alternatívneho miesta a výnimočnej plnej refundácie po začiatku. No-show, stale dohľad a upozornenia sú operátorské simulácie / spracovanie sensor udalosti; nie je pripojený background scheduler ani externý hardvér. Platobné tokeny/karty, automatický e-mail/push a produkčné retenčné pravidlá nie sú implementované. Tieto hranice sa nesmú vydávať za úplné splnenie W1/W2.
+| Modul / UC | Funkcia / služba | Tabuľky | Overenie |
+|---|---|---|---|
+| M2/M3, UC.05/06/11, S.05/07 | capacity.available → capacity_peak; capacity.assign, assign_for_user; jobs.tick | rezervacia, capacity_hold, parkovacie_miesto, sensor_state | capacity_sweep_*, capacity_holds_race_and_no_early_slot, assignment_window_nearest_and_alternative |
+| M3, UC.04/06, S.08/13 | simulation.occupancy; frontend/garage_plan.html (podlažie, súradnice, signál, vlastné pridelenie) | parkovacie_miesto floor/map_x/map_y/entry_distance, sensor_state | UC.04/06 a skutočný browser dôkaz |
+| M4, UC.07/08, S.12/15 | credit.top_up, wallet_lock, debit, refund_credit; payments.confirm/cancel/settle_refund | wallet, credit_movement, platba.metoda, refund | credit_*; simulated_gateway_refund_does_not_create_credit |
+| M4, UC.13, S.10 | pricing.validate_bands/create_version/coefficient; DB validate_tariff_bands | tariff_version.bands JSONB; immutable quote snapshot | custom_tariff_bands_snapshot_and_db_validation; TC-13 |
+| M2/M3/M5, UC.11, S.20 | capacity.assign (alternatíva); payments.cancel(unavailable_refund=True) | rezervacia.miesto_id (voliteľné do pridelenia), refund | full_refund_when_arrival_has_no_safe_slot; assignment_unknown_signal_never_opens |
+| M2/M3/M6, S.14/16/17 | jobs.tick, start_background; explicitne samostatný jobs.simulator_tick | task_event, scheduler_run, sensor_simulation, outbox | scheduler_*; explicit_sensor_simulation_only |
+
+Typy prvkov ostávajú Application Component → Function → Service → Data Object ako v tabuľke vyššie. Aktualizácia: quote.slot_id a capacity_hold.slot_id sú pri novom procese NULL; rezervovaná je agregovaná intervalová kapacita. Po zaplatení môže rezervacia.miesto_id ostať NULL, čo je riadny stav „Miesto ešte nie je pridelené“. Finančný snapshot je nemenný, identita miesta sa môže bezpečne priradiť/nahradiť pred potvrdeným vjazdom. Staré záznamy zostávajú zachované.
+
+`wallet` sa neaktualizuje aplikačným UPDATE: AFTER INSERT trigger denníka uzamkne projekciu, overí referencie a kontroluje nezáporný stav. Ledger je nemenný; UNIQUE chráni UUID, debit platby a refund. Deferred triggery vyžadujú pri úspešnej kreditnej platbe/refundácii príslušný pohyb.
+
+Stavový model a náležitosti chybových vetiev: STATE_MODEL.md. Zvyšné rozdiely sa posudzujú podľa konkrétneho S/UC v FINAL_AUDIT.md; staré obmedzenia kreditu, pevného pásmovania a skorého pridelenia už nie sú aktuálne.

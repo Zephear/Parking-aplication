@@ -28,7 +28,7 @@
 <body>
 <header>
   <strong>Parkovací systém – prototyp</strong>
-  <nav><a href="/obsadenost">Obsadenosť</a>{% if g.user %}<a href="/profil">Profil</a><a href="/rezervacia">Rezervácia</a><a href="/historia">História</a><a href="/upozornenia">Upozornenia</a>{% if g.user.rola=='admin' %}<a href="/admin">Správa</a>{% endif %}<form style="display:inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{session.csrf}}"><button style="margin:0">Odhlásiť</button></form>{% else %}<a href="/login">Prihlásenie</a><a href="/">Registrácia</a>{% endif %}</nav>
+  <nav><a href="/obsadenost">Obsadenosť</a>{% if g.user %}<a href="/profil">Profil</a><a href="/rezervacia">Rezervácia</a><a href="/kredit">Kredit</a><a href="/historia">História</a><a href="/upozornenia">Upozornenia</a>{% if g.user.rola=='admin' %}<a href="/admin">Správa</a>{% endif %}<form style="display:inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{session.csrf}}"><button style="margin:0">Odhlásiť</button></form>{% else %}<a href="/login">Prihlásenie</a><a href="/">Registrácia</a>{% endif %}</nav>
 </header>
 {% block content %}{% endblock %}
 </body>

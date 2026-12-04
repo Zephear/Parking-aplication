@@ -136,7 +136,10 @@ def integrity_error(error):
 @app.get('/healthz')
 def health():
     ok,_=db_info()
-    return {'status':'ok' if ok else 'unavailable','version':'W3'},200 if ok else 503
+    from pathlib import Path
+    version=Path(__file__).with_name('VERSION').read_text(encoding='utf-8').strip()
+    return {'status':'ok' if ok else 'unavailable','version':version,
+            'commit':os.environ.get('RAILWAY_GIT_COMMIT_SHA',os.environ.get('APP_COMMIT','local'))},200 if ok else 503
 
 @app.errorhandler(psycopg2.OperationalError)
 def databaza_nedostupna(error):

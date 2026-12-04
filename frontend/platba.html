@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% block content %}<main>
 <h1>Cenová ponuka a simulácia platby</h1>
-<p class="msg ok">Jedno miesto je držané 5 minút. Dostupnosť sa znovu overí pri platbe.</p>
+<p class="msg ok">Jedna jednotka intervalovej kapacity je držaná 5 minút. Dostupnosť sa znovu overí pri platbe.</p>
 <p>Vozidlo: <strong>{{vehicle.evc}}</strong></p>
 <p>{{start|skcas}} – {{end|skcas}} (Europe/Bratislava)</p>
 <p>Sadzba: {{rate}} €/hodina skutočného času</p><p>Koeficient: {{factor}} • fyzická obsadenosť: {{occupancy}} % • verzia tarify: {{version}}</p><h2>Celkom: {{amount}} €</h2>
 <p>TESTOVACIA PLATBA • žiadna banka ani platobná karta.<br>Ponuka aj samostatné držanie kapacity platia 300 sekúnd. Po potvrdení sa cena nemení.</p>
 <form method="post" action="/platba"><input type="hidden" name="csrf" value="{{session.csrf}}"><input type="hidden" name="token" value="{{token}}">
-<button name="rozhodnutie" value="uspech">Simulovať úspešnú platbu</button>
+<label>Spôsob simulovanej úhrady<select name="metoda"><option value="simulacia">Simulovaná platobná brána</option><option value="kredit">Parkovací kredit</option></select></label><button name="rozhodnutie" value="uspech">Simulovať úspešnú platbu</button>
 <button name="rozhodnutie" value="odmietnutie" class="reject">Simulovať odmietnutie</button></form>
 </main>{% endblock %}

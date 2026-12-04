@@ -19,8 +19,8 @@ def offer(cur, uid, vid, tid, start, end, immediate=False):
     cur.execute('SELECT v.* FROM tariff_version v JOIN tarifa t ON t.id=v.tarifa_id WHERE t.id=%s AND t.aktivna ORDER BY v.id DESC LIMIT 1',(tid,))
     tariff=cur.fetchone()
     if not tariff: abort(400)
-    factor=coefficient(occupancy); amount=cena(tariff['rate'],start,end,factor)
-    qid=str(uuid.uuid4()); expires=now+timedelta(seconds=300); slot=slots[0]['id']
+    factor=coefficient(occupancy,tariff['bands']); amount=cena(tariff['rate'],start,end,factor)
+    qid=str(uuid.uuid4()); expires=now+timedelta(seconds=300); slot=None
     cur.execute('INSERT INTO quote VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *',
                 (qid,uid,vid,slot,tid,tariff['id'],start,end,tariff['rate'],factor,occupancy,amount,expires,immediate))
     q=cur.fetchone()

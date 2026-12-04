@@ -62,6 +62,8 @@ def install(app, db):
                     error='Účet je dočasne blokovaný (15 minút).'
                 elif u and check_password_hash(u['heslo_hash'],request.form.get('heslo','')) and u['aktivny']:
                     cur.execute('UPDATE pouzivatel SET failures=0,locked_until=NULL WHERE id=%s',(u['id'],))
+                    from capacity import assign_for_user
+                    assign_for_user(cur,u['id'])
                     session.clear(); session['uid']=u['id']; session['csrf']=secrets.token_urlsafe(32)
                     return redirect(url_for('profile'))
                 else:

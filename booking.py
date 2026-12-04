@@ -83,7 +83,7 @@ def install(app, db):
             uuid.UUID(q['id'])
         except (BadSignature,KeyError,ValueError): abort(400,'Neplatná ponuka.')
         with db() as conn,conn.cursor(cursor_factory=RealDictCursor) as cur:
-            rid=confirm(cur,g.user['id'],q['id'],request.form.get('rozhodnutie'))
+            rid=confirm(cur,g.user['id'],q['id'],request.form.get('rozhodnutie'),method=request.form.get('metoda','simulacia'))
         return redirect(url_for('potvrdenie',rid=rid))
 
     @app.get('/rezervacia/<int:rid>')
@@ -91,17 +91,39 @@ def install(app, db):
     def potvrdenie(rid):
         with db() as conn,conn.cursor(cursor_factory=RealDictCursor) as cur:
             row=own_reservation(cur,rid,g.user['id'])
+            from capacity import assign
+            assign(cur,rid,login_trigger=True)
+            row=own_reservation(cur,rid,g.user['id'])
             cur.execute('SELECT * FROM refund WHERE payment_id=%s',(row['payment_id'],))
             refund=cur.fetchone()
             cur.execute('SELECT * FROM debt WHERE reservation_id=%s',(rid,))
             debt=cur.fetchone()
+            from capacity import physical
+            garage_rows,_=physical(cur)
         success=row['stav']!='zamietnuta'
-        return render_template('vysledok.html',title='Detail rezervácie' if success and row['stav']!='potvrdena' else 'Rezervácia potvrdená' if success else 'Platba odmietnutá',message='Školská simulácia. Cena je nemenná; stav rezervácie: '+row['stav'],row=row,refund=refund,debt=debt)
+        return render_template('vysledok.html',title='Detail rezervácie' if success and row['stav']!='potvrdena' else 'Rezervácia potvrdená' if success else 'Platba odmietnutá',message='Školská simulácia. Cena je nemenná; stav rezervácie: '+row['stav'],row=row,refund=refund,debt=debt,rows=garage_rows,assigned=row["miesto_id"])
 
     @app.post('/rezervacia/<int:rid>/cancel')
     @login_required
     def cancel_reservation(rid):
         with db() as conn,conn.cursor(cursor_factory=RealDictCursor) as cur: cancel(cur,rid,g.user['id'])
+        return redirect(url_for('potvrdenie',rid=rid))
+
+    @app.post('/rezervacia/<int:rid>/unavailable-refund')
+    @login_required
+    def unavailable_refund(rid):
+        with db() as conn,conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cancel(cur,rid,g.user['id'],unavailable_refund=True)
+        return redirect(url_for('potvrdenie',rid=rid))
+
+    @app.post('/rezervacia/<int:rid>/arrival')
+    @login_required
+    def arrival(rid):
+        if request.form.get('consent')!='1' or not 0<=int(request.form.get('distance','9999'))<=500: abort(400)
+        from capacity import assign
+        with db() as conn,conn.cursor(cursor_factory=RealDictCursor) as cur:
+            own_reservation(cur,rid,g.user['id'])
+            if assign(cur,rid,login_trigger=True) is None: abort(409,'Miesto zatiaľ nie je pripravené. Čakajte alebo žiadajte plnú refundáciu.')
         return redirect(url_for('potvrdenie',rid=rid))
 
     @app.post('/rezervacia/<int:rid>/vehicle')

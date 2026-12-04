@@ -106,7 +106,8 @@ class W3Tests(unittest.TestCase):
   self.assertEqual(self.sql('SELECT count(*) n FROM platba',one=True)['n'],2)
  def test_TC_06_P_details(self):
   rid=self.pay(self.q()); r=self.client().get(f'/rezervacia/{rid}')
-  self.assertEqual(r.status_code,200); self.assertIn('TEST-A01',r.text); self.assertIn('4.50',r.text)
+  self.assertEqual(r.status_code,200); self.assertIn('Miesto ešte nie je pridelené',r.text); self.assertIn('4.50',r.text)
+  self.assertIsNone(self.sql('SELECT miesto_id FROM rezervacia WHERE id=%s',(rid,),True)['miesto_id'])
  def test_TC_06_N_foreign_detail(self):
   rid=self.pay(self.q()); self.assertEqual(self.client(2).get(f'/rezervacia/{rid}').status_code,404)
   self.assertEqual(self.post(self.client(2),f'/rezervacia/{rid}/cancel').status_code,404)
@@ -166,7 +167,7 @@ class W3Tests(unittest.TestCase):
   self.assertEqual(self.sql('SELECT status,amount FROM debt',one=True),{'status':'unpaid','amount':Decimal('2.25')})
   self.assertEqual(self.sql('SELECT cena FROM rezervacia',one=True)['cena'],Decimal('4.50'))
  def test_TC_13_P_tariff(self):
-  self.pay(self.q()); self.assertEqual(self.post(self.client(3),'/admin',action='tariff',tariff=1,rate='9',bands='0,30,70,90,100').status_code,302)
+  self.pay(self.q()); self.assertEqual(self.post(self.client(3),'/admin',action='tariff',tariff=1,rate='9').status_code,302)
   self.assertEqual(self.q(2)['amount'],Decimal('16.20')); self.assertEqual(self.sql('SELECT cena FROM rezervacia',one=True)['cena'],Decimal('4.50'))
  def test_TC_13_N_invalid_tariff(self):
   c=self.client(3)
@@ -242,7 +243,10 @@ class W3Tests(unittest.TestCase):
   with self.assertRaises(Conflict):
    with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: no_show(cur,rid,t)
   self.sql('UPDATE sensor_state SET observed_at=%s',(t,))
-  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: no_show(cur,rid,t)
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   from capacity import assign
+   assign(cur,rid,t)
+   no_show(cur,rid,t)
   self.assertEqual(self.sql('SELECT stav FROM rezervacia WHERE id=%s',(rid,),True)['stav'],'prepadnuta')
  def test_regression_immediate(self): self.pay(self.q(start=self.now-timedelta(hours=1),end=datetime.now(timezone.utc)+timedelta(hours=1),immediate=True))
  def test_regression_refund_limits(self):
@@ -252,11 +256,12 @@ class W3Tests(unittest.TestCase):
   with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: cancel(cur,rid,1)
   with self.assertRaises(psycopg2.errors.UniqueViolation): self.sql("INSERT INTO refund(payment_id,amount,status) VALUES(%s,1,'success')",(payment,))
  def test_regression_stale_quote_and_cross_hold(self):
-  q=self.q()
+  q=self.q(); self.q(2)
   with self.assertRaises(psycopg2.errors.ExclusionViolation):
-   self.sql("INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav) VALUES(%s,2,1,1,%s,%s,2.50,5,'potvrdena')",(str(uuid.uuid4()),self.start,self.end))
+   self.sql("INSERT INTO rezervacia(poziadavka,vozidlo_id,miesto_id,tarifa_id,zaciatok,koniec,sadzba,cena,stav) VALUES(%s,3,NULL,1,%s,%s,2.50,5,'potvrdena')",(str(uuid.uuid4()),self.start,self.end))
+  self.sql('UPDATE capacity_hold SET active=false')
   self.sql('UPDATE sensor_state SET observed_at=observed_at-interval \'61 seconds\'')
-  with self.assertRaises(Conflict): self.q(2)
+  with self.assertRaises(Conflict): self.q(3)
  def test_regression_exit_current_tariff_and_pending(self):
   rid=self.pay(self.q()); self.sql('UPDATE sensor_state SET observed_at=%s',(self.start,)); self.passage(rid,'entry',self.start)
   self.sql('INSERT INTO tariff_version(tarifa_id,rate) VALUES(1,10)')
@@ -284,5 +289,149 @@ class W3Tests(unittest.TestCase):
   migrate(URL); migrate(URL)
   self.assertEqual(self.sql('SELECT cena,formula_version FROM rezervacia',one=True),{'cena':Decimal('5.00'),'formula_version':1})
   self.assertEqual(self.sql('SELECT evc FROM vozidlo',one=True)['evc'],'OLD001')
+
+ def test_credit_topup_replay_and_immutable_ledger(self):
+  from credit import top_up
+  key=str(uuid.uuid4())
+  for _ in range(2):
+   with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: top_up(cur,1,key,'10')
+  self.assertEqual(self.sql('SELECT balance FROM wallet WHERE user_id=1',one=True)['balance'],Decimal('10'))
+  self.assertEqual(self.sql('SELECT count(*) n FROM credit_movement',one=True)['n'],1)
+  for stmt in ['UPDATE wallet SET balance=99','DELETE FROM credit_movement','UPDATE credit_movement SET amount=99']:
+   with self.assertRaises(psycopg2.errors.CheckViolation): self.sql(stmt)
+  self.sql("INSERT INTO credit_movement(user_id,request_id,amount,reason) VALUES(1,%s,10,'topup') ON CONFLICT(request_id) DO NOTHING",(key,))
+  self.assertEqual(self.sql('SELECT balance FROM wallet WHERE user_id=1',one=True)['balance'],Decimal('10'))
+
+ def test_credit_payment_refund_source_and_replay(self):
+  from credit import top_up
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: top_up(cur,1,str(uuid.uuid4()),'10')
+  q=self.q(); rid=self.pay(q,method='kredit'); self.assertEqual(self.pay(q,method='kredit'),rid)
+  self.assertEqual(self.sql('SELECT balance FROM wallet',one=True)['balance'],Decimal('5.50'))
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   cancel(cur,rid,1); cur.execute('SELECT id FROM refund'); fid=cur.fetchone()['id']; settle_refund(cur,fid,True); settle_refund(cur,fid,True)
+  self.assertEqual(self.sql('SELECT balance FROM wallet',one=True)['balance'],Decimal('10'))
+  self.assertEqual(self.sql("SELECT count(*) n FROM credit_movement WHERE reason='refund'",one=True)['n'],1)
+
+ def test_credit_insufficient_no_negative(self):
+  rid=self.pay(self.q(),method='kredit')
+  self.assertEqual(self.sql('SELECT stav FROM rezervacia WHERE id=%s',(rid,),True)['stav'],'zamietnuta')
+  self.assertEqual(self.sql('SELECT balance FROM wallet',one=True)['balance'],0)
+  self.assertEqual(self.sql('SELECT count(*) n FROM credit_movement',one=True)['n'],0)
+
+ def test_credit_concurrent_spend(self):
+  from credit import top_up
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: top_up(cur,1,str(uuid.uuid4()),'5')
+  self.sql("INSERT INTO vozidlo(id,pouzivatel_id,evc) VALUES(4,1,'SECOND')")
+  a,b=self.q(),self.q(vid=4)
+  with ThreadPoolExecutor(2) as pool: list(pool.map(lambda q:self.pay(q,method='kredit'),[a,b]))
+  self.assertEqual(self.sql("SELECT count(*) n FROM platba WHERE stav='uspesna'",one=True)['n'],1)
+  self.assertEqual(self.sql('SELECT balance FROM wallet',one=True)['balance'],Decimal('.50'))
+
+ def test_credit_concurrent_topup(self):
+  from credit import top_up
+  key=str(uuid.uuid4())
+  def add(_):
+   with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: return top_up(cur,1,key,'12')
+  with ThreadPoolExecutor(2) as pool: ids=list(pool.map(add,[1,2]))
+  self.assertEqual(ids[0],ids[1]); self.assertEqual(self.sql('SELECT balance FROM wallet',one=True)['balance'],12)
+
+ def test_simulated_gateway_refund_does_not_create_credit(self):
+  rid=self.pay(self.q())
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   cancel(cur,rid,1); cur.execute('SELECT id FROM refund'); settle_refund(cur,cur.fetchone()['id'],True)
+  self.assertEqual(self.sql('SELECT count(*) n FROM credit_movement',one=True)['n'],0)
+
+ def test_custom_tariff_bands_snapshot_and_db_validation(self):
+  from pricing import create_version,validate_bands
+  old=self.q(); bands=[{'from':0,'to':50,'factor':2},{'from':50,'to':100,'factor':3}]
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: create_version(cur,1,3,bands)
+  self.assertEqual(self.q(2)['amount'],Decimal('12'))
+  self.assertEqual(self.sql('SELECT cena FROM rezervacia WHERE id=%s',(self.pay(old),),True)['cena'],Decimal('4.50'))
+  for bad in [[{'from':0,'to':50,'factor':1},{'from':51,'to':100,'factor':1}],[{'from':0,'to':60,'factor':1},{'from':50,'to':100,'factor':1}],[{'from':0,'to':100,'factor':0}]]:
+   with self.assertRaises(ValueError): validate_bands(bad)
+   import json
+   with self.assertRaises(psycopg2.errors.CheckViolation): self.sql('INSERT INTO tariff_version(tarifa_id,rate,bands) VALUES(1,3,%s)',(json.dumps(bad),))
+  self.assertEqual(coefficient(Decimal('50'),bands),Decimal('3'))
+  self.assertEqual(coefficient(Decimal('100'),bands),Decimal('3'))
+
+ def test_capacity_sweep_not_total_overlap_count(self):
+  # Three reservations overlap the query overall but at most one at any instant.
+  self.pay(self.q(start=self.start,end=self.start+timedelta(hours=1)))
+  self.pay(self.q(2,start=self.start+timedelta(hours=1),end=self.start+timedelta(hours=2)),2)
+  self.pay(self.q(3,start=self.start+timedelta(hours=2),end=self.start+timedelta(hours=3)),3)
+  self.sql("INSERT INTO vozidlo(id,pouzivatel_id,evc) VALUES(4,1,'FOURTH')")
+  self.pay(self.q(vid=4,start=self.start,end=self.start+timedelta(hours=3)))
+  self.assertEqual(self.sql("SELECT capacity_peak(%s,%s) n",(self.start,self.start+timedelta(hours=3)),True)['n'],2)
+
+ def test_capacity_sweep_rejects_middle_subinterval(self):
+  self.pay(self.q(start=self.start+timedelta(hours=1),end=self.start+timedelta(hours=2)))
+  self.q(2,start=self.start+timedelta(minutes=90),end=self.start+timedelta(minutes=150))
+  with self.assertRaises(Conflict): self.q(3,start=self.start,end=self.start+timedelta(hours=3))
+  with self.assertRaises(psycopg2.errors.CheckViolation): self.sql('UPDATE parkovacie_miesto SET aktivne=false WHERE id=2')
+
+ def test_capacity_holds_race_and_no_early_slot(self):
+  self.sql('UPDATE parkovacie_miesto SET aktivne=false WHERE id=2')
+  def quote(uid):
+   try: return self.q(uid)
+   except Conflict: return None
+  with ThreadPoolExecutor(2) as pool: qs=list(pool.map(quote,[1,2]))
+  valid=[q for q in qs if q]; self.assertEqual(len(valid),1); self.assertIsNone(valid[0]['slot_id'])
+  rid=self.pay(valid[0],uid=valid[0]['user_id']); self.assertIsNone(self.sql('SELECT miesto_id FROM rezervacia WHERE id=%s',(rid,),True)['miesto_id'])
+
+ def test_assignment_window_nearest_and_alternative(self):
+  from capacity import assign
+  rid=self.pay(self.q())
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: self.assertIsNone(assign(cur,rid,self.now,True))
+  t=self.start-timedelta(minutes=60); self.sql('UPDATE sensor_state SET observed_at=%s',(t,))
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+   self.assertIsNone(assign(cur,rid,t,False)); self.assertEqual(assign(cur,rid,t,True),1)
+  self.sql('UPDATE sensor_state SET occupied=true WHERE slot_id=1')
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: self.assertEqual(assign(cur,rid,t,True),2)
+
+ def test_full_refund_when_arrival_has_no_safe_slot(self):
+  rid=self.pay(self.q()); self.sql('UPDATE sensor_state SET occupied=true,observed_at=%s',(self.start,))
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: cancel(cur,rid,1,self.start,unavailable_refund=True)
+  self.assertEqual(self.sql('SELECT amount FROM refund',one=True)['amount'],Decimal('4.50'))
+  self.assertEqual(self.sql('SELECT stav FROM rezervacia',one=True)['stav'],'zrusena')
+
+ def test_scheduler_replay_no_sensor_invention(self):
+  from jobs import tick
+  rid=self.pay(self.q()); t=self.start+timedelta(minutes=16)
+  self.sql('UPDATE sensor_state SET observed_at=%s',(t,))
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: first=tick(cur,t); second=tick(cur,t)
+  self.assertEqual(first['no_shows'],1); self.assertEqual(second['no_shows'],0)
+  self.assertEqual(self.sql("SELECT count(*) n FROM outbox WHERE kind='no_show'",one=True)['n'],1)
+  self.assertEqual(self.sql('SELECT observed_at FROM sensor_state WHERE slot_id=1',one=True)['observed_at'],t)
+
+ def test_scheduler_stale_review_and_expiry_once(self):
+  from jobs import tick
+  rid=self.pay(self.q()); self.q(2)
+  t=self.start+timedelta(minutes=16)
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: first=tick(cur,t); second=tick(cur,t)
+  self.assertEqual(first['holds_expired'],1); self.assertEqual(second['holds_expired'],0)
+  self.assertEqual(self.sql('SELECT stav FROM rezervacia WHERE id=%s',(rid,),True)['stav'],'potvrdena')
+  self.assertEqual(self.sql("SELECT count(*) n FROM outbox WHERE kind='review'",one=True)['n'],1)
+
+ def test_explicit_sensor_simulation_only(self):
+  from jobs import tick,simulator_tick
+  self.sql('UPDATE sensor_state SET occupied=true')
+  before=self.sql('SELECT * FROM sensor_state ORDER BY slot_id')
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: tick(cur); simulator_tick(cur)
+  self.assertEqual(before,self.sql('SELECT * FROM sensor_state ORDER BY slot_id'))
+  self.sql('INSERT INTO sensor_simulation VALUES(1,true,true)')
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: simulator_tick(cur)
+  self.assertTrue(self.sql('SELECT occupied FROM sensor_state WHERE slot_id=1',one=True)['occupied'])
+
+ def test_credit_http_owner_and_invalid_request(self):
+  c=self.client(); self.assertEqual(c.get('/kredit').status_code,200)
+  self.assertEqual(self.post(c,'/kredit',request_id=str(uuid.uuid4()),amount='-5').status_code,400)
+  key=str(uuid.uuid4()); self.assertEqual(self.post(c,'/kredit',request_id=key,amount='8',user_id=2).status_code,302)
+  self.assertEqual(self.sql('SELECT user_id,balance FROM wallet WHERE user_id=1',one=True),{'user_id':1,'balance':Decimal('8')})
+
+ def test_assignment_unknown_signal_never_opens(self):
+  from capacity import assign
+  rid=self.pay(self.q())
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: self.assertIsNone(assign(cur,rid,self.start))
+  self.assertIsNone(self.sql('SELECT entry_at FROM rezervacia',one=True)['entry_at'])
 
 if __name__=='__main__': unittest.main(verbosity=2)
