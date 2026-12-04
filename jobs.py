@@ -3,7 +3,7 @@ import logging,threading,uuid
 from datetime import datetime,timezone
 from psycopg2.extras import RealDictCursor
 from werkzeug.exceptions import Conflict
-from capacity import lock,assign
+from capacity import lock,assign,physical
 from passage import no_show
 from notifications import dispatch
 
@@ -24,6 +24,14 @@ def tick(cur,now=None):
             if cur.fetchone():
                 cur.execute("INSERT INTO outbox(user_id,kind,body,event_key) SELECT id,'review',%s,%s FROM pouzivatel WHERE rola='admin'",('Simulácia: rezervácia '+str(r['id'])+' vyžaduje ručné rozhodnutie no-show (neoverené/obsadené/nepridelené miesto).',key))
     sent=dispatch(cur)
+    rows,_=physical(cur,now)
+    for slot in rows:
+        if slot['state']!='neoverené': continue
+        key='sensor-fault:'+str(slot['id'])+':'+str(slot['observed_at'])
+        cur.execute('INSERT INTO task_event(key) VALUES(%s) ON CONFLICT DO NOTHING RETURNING key',(key,))
+        if cur.fetchone():
+            cur.execute("INSERT INTO outbox(user_id,kind,body,event_key) SELECT id,'sensor_fault',%s,%s FROM pouzivatel WHERE rola='admin'",('Simulácia: snímač miesta '+slot['oznacenie']+' je neoverený; miesto nie je použiteľné na nový vjazd.',key))
+            sent+=cur.rowcount
     cur.execute('INSERT INTO scheduler_run(holds_expired,no_shows,notifications) VALUES(%s,%s,%s)',(expired,no_shows,sent))
     return dict(holds_expired=expired,no_shows=no_shows,notifications=sent)
 

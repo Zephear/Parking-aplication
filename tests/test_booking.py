@@ -442,4 +442,13 @@ class W3Tests(unittest.TestCase):
   with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: self.assertIsNone(assign(cur,rid,self.start))
   self.assertIsNone(self.sql('SELECT entry_at FROM rezervacia',one=True)['entry_at'])
 
+ def test_scheduler_stale_sensor_alert_once_per_episode(self):
+  from jobs import tick
+  self.sql("UPDATE sensor_state SET observed_at=now()-interval '61 seconds' WHERE slot_id=1")
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: tick(cur); tick(cur)
+  self.assertEqual(self.sql("SELECT count(*) n FROM outbox WHERE kind='sensor_fault'",one=True)['n'],1)
+  self.sql("UPDATE sensor_state SET observed_at=now()-interval '62 seconds' WHERE slot_id=1")
+  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: tick(cur)
+  self.assertEqual(self.sql("SELECT count(*) n FROM outbox WHERE kind='sensor_fault'",one=True)['n'],2)
+
 if __name__=='__main__': unittest.main(verbosity=2)
