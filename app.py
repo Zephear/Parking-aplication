@@ -97,10 +97,10 @@ def registracia():
 def pouzivatelia():
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(
-            "SELECT p.id, p.meno, p.email, p.telefon, p.kredit, p.vytvoreny, "
+            "SELECT p.id, p.meno, p.email, p.telefon, coalesce(w.balance,0) AS kredit, p.vytvoreny, "
             "string_agg(v.evc, ', ') AS evc "
-            "FROM pouzivatel p LEFT JOIN vozidlo v ON v.pouzivatel_id = p.id "
-            "GROUP BY p.id ORDER BY p.id DESC"
+            "FROM pouzivatel p LEFT JOIN vozidlo v ON v.pouzivatel_id = p.id LEFT JOIN wallet w ON w.user_id=p.id "
+            "GROUP BY p.id,w.balance ORDER BY p.id DESC"
         )
         rows = cur.fetchall()
     ok, info = db_info()

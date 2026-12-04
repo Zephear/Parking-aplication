@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-04T17:01:59.049132+01:00",
+  "url": "https://vvdpark-w3-production.up.railway.app",
+  "browser": "Edge / Playwright, HTTPS",
+  "reservations": {
+    "credit_future": 1,
+    "declined": 2,
+    "second_future": 3,
+    "passage": 4,
+    "blocked_full_refund": 5
+  },
+  "credit_refund_id": 1
+}

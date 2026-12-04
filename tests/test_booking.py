@@ -26,8 +26,15 @@ from notifications import configure,dispatch
 from werkzeug.exceptions import Conflict,BadRequest
 
 class W3Tests(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  # Reuse only the administrative fixture connection. Race/service calls below
+  # still open separate independent connections through db().
+  cls.fixture_connection=psycopg2.connect(URL,options='-c timezone=UTC')
+ @classmethod
+ def tearDownClass(cls): cls.fixture_connection.close()
  def sql(self,sql,args=(),one=False):
-  with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
+  with self.fixture_connection as c,c.cursor(cursor_factory=RealDictCursor) as cur:
    cur.execute(sql,args)
    if cur.description: return cur.fetchone() if one else cur.fetchall()
  def setUp(self):
@@ -95,7 +102,8 @@ class W3Tests(unittest.TestCase):
   self.assertIn('50.00 %',app.test_client().get('/obsadenost').text)
  def test_TC_04_N_stale(self):
   with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur:
-   rows,pct=physical(cur,self.now+timedelta(seconds=61)); self.assertIsNone(pct); self.assertTrue(all(r['state']=='neoverené' for r in rows))
+   cur.execute('SELECT max(observed_at) AS latest FROM sensor_state'); latest=cur.fetchone()['latest']
+   rows,pct=physical(cur,latest+timedelta(seconds=61)); self.assertIsNone(pct); self.assertTrue(all(r['state']=='neoverené' for r in rows))
  def test_TC_05_P_booking(self):
   rid=self.pay(self.q()); r=self.sql('SELECT * FROM rezervacia WHERE id=%s',(rid,),True)
   self.assertEqual(r['stav'],'potvrdena'); self.assertEqual(r['cena'],Decimal('4.50'))

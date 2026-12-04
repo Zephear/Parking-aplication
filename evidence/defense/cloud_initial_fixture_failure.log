@@ -1,0 +1,428 @@
+test_TC_01_N_duplicate (test_booking.W3Tests.test_TC_01_N_duplicate) ... ok
+test_TC_01_P_registration_activation (test_booking.W3Tests.test_TC_01_P_registration_activation) ... ok
+test_TC_02_N_lockout (test_booking.W3Tests.test_TC_02_N_lockout) ... ok
+test_TC_02_P_login (test_booking.W3Tests.test_TC_02_P_login) ... ok
+test_TC_03_N_foreign_vehicle (test_booking.W3Tests.test_TC_03_N_foreign_vehicle) ... ok
+test_TC_03_P_profile (test_booking.W3Tests.test_TC_03_P_profile) ... ok
+test_TC_04_N_stale (test_booking.W3Tests.test_TC_04_N_stale) ... FAIL
+test_TC_04_P_physical (test_booking.W3Tests.test_TC_04_P_physical) ... ok
+test_TC_05_N_full (test_booking.W3Tests.test_TC_05_N_full) ... ok
+test_TC_05_P_booking (test_booking.W3Tests.test_TC_05_P_booking) ... ok
+test_TC_06_N_foreign_detail (test_booking.W3Tests.test_TC_06_N_foreign_detail) ... ok
+test_TC_06_P_details (test_booking.W3Tests.test_TC_06_P_details) ... ok
+test_TC_07_N_decline (test_booking.W3Tests.test_TC_07_N_decline) ... ok
+test_TC_07_P_idempotency (test_booking.W3Tests.test_TC_07_P_idempotency) ... ok
+test_TC_08_N_started (test_booking.W3Tests.test_TC_08_N_started) ... ok
+test_TC_08_P_cancel (test_booking.W3Tests.test_TC_08_P_cancel) ... ok
+test_TC_09_N_threshold (test_booking.W3Tests.test_TC_09_N_threshold) ... ok
+test_TC_09_P_notifications (test_booking.W3Tests.test_TC_09_P_notifications) ... ok
+test_TC_10_N_filters (test_booking.W3Tests.test_TC_10_N_filters) ... ok
+test_TC_10_P_history (test_booking.W3Tests.test_TC_10_P_history) ... ok
+test_TC_11_N_occupied (test_booking.W3Tests.test_TC_11_N_occupied) ... ok
+test_TC_11_P_entry (test_booking.W3Tests.test_TC_11_P_entry) ... ok
+test_TC_12_N_safe_exit_debt (test_booking.W3Tests.test_TC_12_N_safe_exit_debt) ... ok
+test_TC_12_P_exit (test_booking.W3Tests.test_TC_12_P_exit) ... ok
+test_TC_13_N_invalid_tariff (test_booking.W3Tests.test_TC_13_N_invalid_tariff) ... ok
+test_TC_13_P_tariff (test_booking.W3Tests.test_TC_13_P_tariff) ... ok
+test_assignment_unknown_signal_never_opens (test_booking.W3Tests.test_assignment_unknown_signal_never_opens) ... ok
+test_assignment_window_nearest_and_alternative (test_booking.W3Tests.test_assignment_window_nearest_and_alternative) ... ok
+test_capacity_holds_race_and_no_early_slot (test_booking.W3Tests.test_capacity_holds_race_and_no_early_slot) ... ok
+test_capacity_sweep_not_total_overlap_count (test_booking.W3Tests.test_capacity_sweep_not_total_overlap_count) ... ok
+test_capacity_sweep_rejects_middle_subinterval (test_booking.W3Tests.test_capacity_sweep_rejects_middle_subinterval) ... ok
+test_credit_concurrent_spend (test_booking.W3Tests.test_credit_concurrent_spend) ... ok
+test_credit_concurrent_topup (test_booking.W3Tests.test_credit_concurrent_topup) ... ok
+test_credit_http_owner_and_invalid_request (test_booking.W3Tests.test_credit_http_owner_and_invalid_request) ... ok
+test_credit_insufficient_no_negative (test_booking.W3Tests.test_credit_insufficient_no_negative) ... ok
+test_credit_payment_refund_source_and_replay (test_booking.W3Tests.test_credit_payment_refund_source_and_replay) ... ok
+test_credit_topup_replay_and_immutable_ledger (test_booking.W3Tests.test_credit_topup_replay_and_immutable_ledger) ... ok
+test_custom_tariff_bands_snapshot_and_db_validation (test_booking.W3Tests.test_custom_tariff_bands_snapshot_and_db_validation) ... ok
+test_explicit_sensor_simulation_only (test_booking.W3Tests.test_explicit_sensor_simulation_only) ... ok
+test_full_refund_when_arrival_has_no_safe_slot (test_booking.W3Tests.test_full_refund_when_arrival_has_no_safe_slot) ... ok
+test_regression_TTL_and_expired_hold (test_booking.W3Tests.test_regression_TTL_and_expired_hold) ... ok
+test_regression_adjacent_replacement (test_booking.W3Tests.test_regression_adjacent_replacement) ... ok
+test_regression_csrf_owner_http (test_booking.W3Tests.test_regression_csrf_owner_http) ... ok
+test_regression_database_guards (test_booking.W3Tests.test_regression_database_guards) ... ok
+test_regression_duplicate_migration_atomic (test_booking.W3Tests.test_regression_duplicate_migration_atomic) ... ok
+test_regression_exit_current_tariff_and_pending (test_booking.W3Tests.test_regression_exit_current_tariff_and_pending) ... ok
+test_regression_immediate (test_booking.W3Tests.test_regression_immediate) ... ok
+test_regression_last_slot_race (test_booking.W3Tests.test_regression_last_slot_race) ... ok
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+test_regression_noshow_half_refund (test_booking.W3Tests.test_regression_noshow_half_refund) ... ok
+test_regression_old_migration (test_booking.W3Tests.test_regression_old_migration) ... ok
+test_regression_refund_limits (test_booking.W3Tests.test_regression_refund_limits) ... ok
+test_regression_rollback (test_booking.W3Tests.test_regression_rollback) ... ok
+test_regression_sensor_order_dedup (test_booking.W3Tests.test_regression_sensor_order_dedup) ... ok
+test_regression_stale_quote_and_cross_hold (test_booking.W3Tests.test_regression_stale_quote_and_cross_hold) ... ok
+test_regression_time_DST_price_bands (test_booking.W3Tests.test_regression_time_DST_price_bands) ... ok
+test_scheduler_replay_no_sensor_invention (test_booking.W3Tests.test_scheduler_replay_no_sensor_invention) ... ok
+test_scheduler_stale_review_and_expiry_once (test_booking.W3Tests.test_scheduler_stale_review_and_expiry_once) ... ok
+test_simulated_gateway_refund_does_not_create_credit (test_booking.W3Tests.test_simulated_gateway_refund_does_not_create_credit) ... ok
+
+======================================================================
+FAIL: test_TC_04_N_stale (test_booking.W3Tests.test_TC_04_N_stale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\test(study)\Parking-aplication-main\tests\test_booking.py", line 98, in test_TC_04_N_stale
+    rows,pct=physical(cur,self.now+timedelta(seconds=61)); self.assertIsNone(pct); self.assertTrue(all(r['state']=='neoverené' for r in rows))
+                                                           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Decimal('0') is not None
+
+----------------------------------------------------------------------
+Ran 58 tests in 345.790s
+
+FAILED (failures=1)
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+Applied 001_w2.sql
+Applied 002_w3.sql
+Applied 003_integrity.sql
+Applied 004_exit_assessment.sql
+Applied 005_notification_channel.sql
+Applied 006_w3_completion.sql
+EXIT_CODE=1

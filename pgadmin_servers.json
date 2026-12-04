@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "VVDPark W3 — Railway demo only",
+      "Group": "W3 defense",
+      "Host": "autorack.proxy.rlwy.net",
+      "Port": 18069,
+      "MaintenanceDB": "railway",
+      "Username": "postgres",
+      "SSLMode": "require"
+    }
+  }
+}

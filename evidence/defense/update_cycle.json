@@ -1,0 +1,6 @@
+{
+  "change": "VERSION W3-defense-1 -> W3-defense-2; display original payment method in reservation detail",
+  "started_at": "2026-12-04T16:04:17.220181+00:00",
+  "before_commit": "c7a6d8527dd07ca2124c4e3ef759458023e3b2de",
+  "local_tests": "58 passed"
+}

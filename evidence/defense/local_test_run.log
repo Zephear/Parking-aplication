@@ -349,7 +349,7 @@ test_scheduler_stale_review_and_expiry_once (test_booking.W3Tests.test_scheduler
 test_simulated_gateway_refund_does_not_create_credit (test_booking.W3Tests.test_simulated_gateway_refund_does_not_create_credit) ... ok
 
 ----------------------------------------------------------------------
-Ran 58 tests in 77.193s
+Ran 58 tests in 57.785s
 
 OK
 Applied 003_integrity.sql

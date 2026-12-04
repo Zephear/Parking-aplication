@@ -28,7 +28,7 @@ def offer(cur, uid, vid, tid, start, end, immediate=False):
     return q
 
 def own_reservation(cur, rid, uid, for_update=False):
-    cur.execute('SELECT r.*,v.evc,m.oznacenie,p.stav AS platba_stav,p.id AS payment_id FROM rezervacia r JOIN vozidlo v ON v.id=r.vozidlo_id LEFT JOIN parkovacie_miesto m ON m.id=r.miesto_id JOIN platba p ON p.rezervacia_id=r.id WHERE r.id=%s AND v.pouzivatel_id=%s'+(' FOR UPDATE OF r' if for_update else ''),(rid,uid))
+    cur.execute('SELECT r.*,v.evc,m.oznacenie,p.stav AS platba_stav,p.metoda AS payment_method,p.id AS payment_id FROM rezervacia r JOIN vozidlo v ON v.id=r.vozidlo_id LEFT JOIN parkovacie_miesto m ON m.id=r.miesto_id JOIN platba p ON p.rezervacia_id=r.id WHERE r.id=%s AND v.pouzivatel_id=%s'+(' FOR UPDATE OF r' if for_update else ''),(rid,uid))
     r=cur.fetchone()
     if not r: abort(404)
     return r
