@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block content %}<main>
 <p>ŠKOLSKÝ PROTOTYP • TESTOVACÍ SCENÁR</p>
-<h1>{{title}}</h1><div class="msg {{'ok' if row and row.stav == 'potvrdena' else 'err'}}">{{message}}</div>
+<h1>{{title}}</h1><div class="msg {{'ok' if row and row.stav in ('potvrdena','prebieha','ukoncena') else 'err'}}">{{message}}</div>
 {% if row %}{% if row.payment_method=="kredit" and row.stav=="zamietnuta" %}<p class="msg err">Kreditná úhrada odmietnutá. Overte disponibilný zostatok; k odpočítaniu nedošlo.</p>{% endif %}<table>
 <tr><th>Číslo rezervácie</th><td>{{row.id}}</td></tr>
 <tr><th>Vozidlo</th><td>{{row.evc}}</td></tr>

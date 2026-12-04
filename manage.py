@@ -46,10 +46,12 @@ def seed(url):
     from werkzeug.security import generate_password_hash
     password=os.environ.get('DEMO_PASSWORD')
     if not password or len(password)<12: raise RuntimeError('Set DEMO_PASSWORD (12+ characters); never commit it')
+    admin_password=os.environ.get('ADMIN_PASSWORD') or password
+    if len(admin_password)<12: raise RuntimeError('ADMIN_PASSWORD must have 12+ characters')
     with psycopg2.connect(url) as conn,conn.cursor() as cur:
         cur.execute((ROOT/'seed.sql').read_text(encoding='utf-8-sig'))
         for email,role,plate in [('demo@example.invalid','user','DEMO001'),('admin@example.invalid','admin','ADMIN001')]:
-            cur.execute('INSERT INTO pouzivatel(meno,email,telefon,heslo_hash,rola,aktivny) VALUES(%s,%s,%s,%s,%s,true) ON CONFLICT(email) DO NOTHING RETURNING id',('TEST '+role,email,'TEST',generate_password_hash(password),role))
+            cur.execute('INSERT INTO pouzivatel(meno,email,telefon,heslo_hash,rola,aktivny) VALUES(%s,%s,%s,%s,%s,true) ON CONFLICT(email) DO NOTHING RETURNING id',('TEST '+role,email,'TEST',generate_password_hash(admin_password if role=='admin' else password),role))
             row=cur.fetchone()
             if row: cur.execute('INSERT INTO vozidlo(pouzivatel_id,evc) VALUES(%s,%s)',(row[0],plate))
         cur.execute('INSERT INTO tariff_version(tarifa_id,rate) SELECT t.id,t.cena_za_hodinu FROM tarifa t WHERE NOT EXISTS(SELECT 1 FROM tariff_version v WHERE v.tarifa_id=t.id)')

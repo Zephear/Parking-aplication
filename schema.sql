@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict TtFx1I99VJuogauKmo40QaERRUtD4udy32zSVogjqyadtW5fK23Kbra7dpGLc4e
+\restrict dcVxkXqhqgVjyqkFGhn5cRWQW7IXOLuSTrQmV94iOx79bQOkuw8z0MZaKbPWmSU
 
--- Dumped from database version 17.8
--- Dumped by pg_dump version 17.8
+-- Dumped from database version 18.7 (Debian 18.7-1.pgdg13+5)
+-- Dumped by pg_dump version 18.7 (Debian 18.7-1.pgdg13+5)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -34,6 +34,45 @@ COMMENT ON EXTENSION btree_gist IS 'support for indexing common datatypes in GiS
 
 
 --
+-- Name: apply_credit_movement(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.apply_credit_movement() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+ INSERT INTO wallet(user_id) VALUES(NEW.user_id) ON CONFLICT DO NOTHING;
+ PERFORM 1 FROM wallet WHERE user_id=NEW.user_id FOR UPDATE;
+ IF NEW.reason='payment' AND NOT EXISTS(SELECT 1 FROM platba p JOIN rezervacia r ON r.id=p.rezervacia_id JOIN vozidlo v ON v.id=r.vozidlo_id WHERE p.id=NEW.payment_id AND p.metoda='kredit' AND p.stav='uspesna' AND p.suma=-NEW.amount AND v.pouzivatel_id=NEW.user_id)
+ OR NEW.reason='refund' AND NOT EXISTS(SELECT 1 FROM refund f JOIN platba p ON p.id=f.payment_id JOIN rezervacia r ON r.id=p.rezervacia_id JOIN vozidlo v ON v.id=r.vozidlo_id WHERE f.id=NEW.refund_id AND p.id=NEW.payment_id AND p.metoda='kredit' AND f.status='success' AND f.amount=NEW.amount AND v.pouzivatel_id=NEW.user_id)
+ THEN RAISE EXCEPTION 'Invalid credit reference' USING ERRCODE='23514'; END IF;
+ UPDATE wallet SET balance=balance+NEW.amount WHERE user_id=NEW.user_id;
+ RETURN NEW;
+END $$;
+
+
+--
+-- Name: capacity_peak(timestamp with time zone, timestamp with time zone, integer, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.capacity_peak(a timestamp with time zone, b timestamp with time zone, skip_res integer DEFAULT NULL::integer, skip_quote uuid DEFAULT NULL::uuid) RETURNS integer
+    LANGUAGE sql
+    AS $$
+ WITH intervals AS (
+ SELECT greatest(zaciatok,a) s,least(koniec,b) e FROM rezervacia
+ WHERE stav IN ('potvrdena','prebieha') AND (skip_res IS NULL OR id<>skip_res)
+ AND tstzrange(zaciatok,koniec,'[)') && tstzrange(a,b,'[)')
+ UNION ALL SELECT greatest(starts_at,a),least(ends_at,b) FROM capacity_hold
+ WHERE active AND expires_at>clock_timestamp() AND (skip_quote IS NULL OR quote_id<>skip_quote)
+ AND tstzrange(starts_at,ends_at,'[)') && tstzrange(a,b,'[)')),
+ events AS(SELECT s t,1 delta FROM intervals UNION ALL SELECT e,-1 FROM intervals),
+ grouped AS(SELECT t,sum(delta) delta FROM events GROUP BY t),
+ load AS(SELECT sum(delta) OVER(ORDER BY t) n FROM grouped)
+ SELECT coalesce(max(n),0)::integer FROM load
+$$;
+
+
+--
 -- Name: chran_platbu(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -54,11 +93,15 @@ CREATE FUNCTION public.chran_rezervaciu() RETURNS trigger
     AS $$
 BEGIN
  IF TG_OP='DELETE' THEN RAISE EXCEPTION 'History cannot be deleted' USING ERRCODE='23514'; END IF;
- IF (NEW.poziadavka,NEW.tarifa_id,NEW.zaciatok,NEW.koniec,NEW.sadzba,NEW.cena,NEW.formula_version,NEW.tariff_version_id,NEW.coefficient,NEW.occupancy,NEW.quote_expires_at,NEW.miesto_id,NEW.testovaci,NEW.vytvorena)
- IS DISTINCT FROM (OLD.poziadavka,OLD.tarifa_id,OLD.zaciatok,OLD.koniec,OLD.sadzba,OLD.cena,OLD.formula_version,OLD.tariff_version_id,OLD.coefficient,OLD.occupancy,OLD.quote_expires_at,OLD.miesto_id,OLD.testovaci,OLD.vytvorena)
+ IF (NEW.poziadavka,NEW.tarifa_id,NEW.zaciatok,NEW.koniec,NEW.sadzba,NEW.cena,NEW.formula_version,NEW.tariff_version_id,NEW.coefficient,NEW.occupancy,NEW.quote_expires_at,NEW.testovaci,NEW.vytvorena)
+ IS DISTINCT FROM (OLD.poziadavka,OLD.tarifa_id,OLD.zaciatok,OLD.koniec,OLD.sadzba,OLD.cena,OLD.formula_version,OLD.tariff_version_id,OLD.coefficient,OLD.occupancy,OLD.quote_expires_at,OLD.testovaci,OLD.vytvorena)
  THEN RAISE EXCEPTION 'Immutable financial snapshot' USING ERRCODE='23514'; END IF;
  IF NEW.stav<>OLD.stav AND NOT ((OLD.stav='potvrdena' AND NEW.stav IN ('zrusena','prebieha','prepadnuta')) OR (OLD.stav='prebieha' AND NEW.stav='ukoncena'))
  THEN RAISE EXCEPTION 'Invalid state transition' USING ERRCODE='23514'; END IF;
+ IF NEW.miesto_id IS DISTINCT FROM OLD.miesto_id AND (OLD.stav<>'potvrdena' OR OLD.entry_at IS NOT NULL OR NEW.miesto_id IS NULL)
+ THEN RAISE EXCEPTION 'Invalid assignment transition' USING ERRCODE='23514'; END IF;
+ IF NEW.miesto_id IS NOT NULL AND NEW.miesto_id IS DISTINCT FROM OLD.miesto_id AND EXISTS(SELECT 1 FROM rezervacia WHERE miesto_id=NEW.miesto_id AND stav='prebieha' AND id<>OLD.id)
+ THEN RAISE EXCEPTION 'Previous vehicle has not left' USING ERRCODE='23P01'; END IF;
  IF NEW.vozidlo_id<>OLD.vozidlo_id AND (OLD.stav<>'potvrdena' OR OLD.zaciatok<=now() OR
  (SELECT pouzivatel_id FROM vozidlo WHERE id=NEW.vozidlo_id)<>(SELECT pouzivatel_id FROM vozidlo WHERE id=OLD.vozidlo_id))
  THEN RAISE EXCEPTION 'Invalid vehicle replacement' USING ERRCODE='23514'; END IF;
@@ -76,21 +119,24 @@ END $$;
 CREATE FUNCTION public.cross_capacity_guard() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
+DECLARE a timestamptz; b timestamptz; vid integer; skip_id integer; skip_q uuid; capacity integer;
 BEGIN
  PERFORM pg_advisory_xact_lock(7624102);
  IF TG_TABLE_NAME='capacity_hold' THEN
-   IF NEW.active AND NEW.expires_at>clock_timestamp() AND EXISTS(
-     SELECT 1 FROM rezervacia WHERE stav IN ('potvrdena','prebieha')
-     AND (miesto_id=NEW.slot_id OR vozidlo_id=NEW.vehicle_id)
-     AND tstzrange(zaciatok,koniec,'[)') && tstzrange(NEW.starts_at,NEW.ends_at,'[)'))
-   THEN RAISE EXCEPTION 'Hold conflicts with reservation' USING ERRCODE='23P01'; END IF;
+  IF NOT NEW.active OR NEW.expires_at<=clock_timestamp() THEN RETURN NEW; END IF;
+  a:=NEW.starts_at; b:=NEW.ends_at; vid:=NEW.vehicle_id; skip_q:=NEW.quote_id;
  ELSE
-   IF NEW.stav IN ('potvrdena','prebieha') AND EXISTS(
-     SELECT 1 FROM capacity_hold WHERE active AND expires_at>clock_timestamp() AND quote_id<>NEW.poziadavka
-     AND (slot_id=NEW.miesto_id OR vehicle_id=NEW.vozidlo_id)
-     AND tstzrange(starts_at,ends_at,'[)') && tstzrange(NEW.zaciatok,NEW.koniec,'[)'))
-   THEN RAISE EXCEPTION 'Reservation conflicts with hold' USING ERRCODE='23P01'; END IF;
+  IF NEW.stav NOT IN ('potvrdena','prebieha') THEN RETURN NEW; END IF;
+  a:=NEW.zaciatok; b:=NEW.koniec; vid:=NEW.vozidlo_id; skip_id:=NEW.id; skip_q:=NEW.poziadavka;
  END IF;
+ SELECT count(*) INTO capacity FROM parkovacie_miesto WHERE aktivne;
+ IF capacity_peak(a,b,skip_id,skip_q)+1>capacity THEN
+  RAISE EXCEPTION 'Interval capacity exhausted' USING ERRCODE='23P01'; END IF;
+ IF EXISTS(SELECT 1 FROM rezervacia WHERE vozidlo_id=vid AND stav IN ('potvrdena','prebieha')
+   AND (skip_id IS NULL OR id<>skip_id) AND tstzrange(zaciatok,koniec,'[)') && tstzrange(a,b,'[)'))
+ OR EXISTS(SELECT 1 FROM capacity_hold WHERE vehicle_id=vid AND active AND expires_at>clock_timestamp()
+   AND quote_id<>skip_q AND tstzrange(starts_at,ends_at,'[)') && tstzrange(a,b,'[)'))
+ THEN RAISE EXCEPTION 'Vehicle overlap' USING ERRCODE='23P01'; END IF;
  RETURN NEW;
 END $$;
 
@@ -128,6 +174,79 @@ BEGIN
 END $$;
 
 
+--
+-- Name: protect_capacity_configuration(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.protect_capacity_configuration() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE n integer;
+BEGIN
+ PERFORM pg_advisory_xact_lock(7624102);
+ IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Use operational disable, never delete slots' USING ERRCODE='23514'; END IF;
+ IF OLD.aktivne AND NOT NEW.aktivne THEN
+  SELECT count(*)-1 INTO n FROM parkovacie_miesto WHERE aktivne;
+  IF capacity_peak('-infinity','infinity')>n OR EXISTS(SELECT 1 FROM rezervacia WHERE miesto_id=OLD.id AND stav IN ('potvrdena','prebieha'))
+  THEN RAISE EXCEPTION 'Disabling slot would invalidate booked capacity' USING ERRCODE='23514'; END IF;
+ END IF;
+ RETURN NEW;
+END $$;
+
+
+--
+-- Name: protect_wallet(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.protect_wallet() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+ IF pg_trigger_depth()<2 AND NOT(TG_OP='INSERT' AND NEW.balance=0) THEN RAISE EXCEPTION 'Wallet changes require ledger movement' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $$;
+
+
+--
+-- Name: validate_tariff_bands(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.validate_tariff_bands() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE band jsonb; last_end numeric:=0; lower_bound numeric; upper_bound numeric; factor numeric;
+BEGIN
+ IF jsonb_typeof(NEW.bands)<>'array' OR jsonb_array_length(NEW.bands)=0 THEN RAISE EXCEPTION 'Empty tariff bands' USING ERRCODE='23514'; END IF;
+ FOR band IN SELECT value FROM jsonb_array_elements(NEW.bands) LOOP
+  lower_bound:=(band->>'from')::numeric; upper_bound:=(band->>'to')::numeric; factor:=(band->>'factor')::numeric;
+  IF lower_bound IS NULL OR upper_bound IS NULL OR factor IS NULL OR lower_bound<>last_end OR upper_bound<=lower_bound OR upper_bound>100 OR factor<=0 OR factor>99.99 OR factor<>round(factor,2)
+  THEN RAISE EXCEPTION 'Tariff bands must cover 0..100 without gaps or overlaps' USING ERRCODE='23514'; END IF;
+  last_end:=upper_bound;
+ END LOOP;
+ IF last_end<>100 THEN RAISE EXCEPTION 'Incomplete tariff bands' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $$;
+
+
+--
+-- Name: verify_credit_transaction(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.verify_credit_transaction() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE p platba; f refund;
+BEGIN
+ IF TG_TABLE_NAME='platba' THEN SELECT * INTO p FROM platba WHERE id=NEW.id;
+ ELSE SELECT * INTO f FROM refund WHERE id=NEW.id; SELECT * INTO p FROM platba WHERE id=f.payment_id; END IF;
+ IF p.metoda='kredit' AND p.stav='uspesna' AND NOT EXISTS(SELECT 1 FROM credit_movement WHERE payment_id=p.id AND reason='payment' AND amount=-p.suma)
+ THEN RAISE EXCEPTION 'Successful credit payment requires ledger debit' USING ERRCODE='23514'; END IF;
+ IF f.id IS NOT NULL AND p.metoda='kredit' AND f.status='success' AND NOT EXISTS(SELECT 1 FROM credit_movement WHERE refund_id=f.id AND reason='refund' AND amount=f.amount)
+ THEN RAISE EXCEPTION 'Successful credit refund requires ledger credit' USING ERRCODE='23514'; END IF;
+ RETURN NULL;
+END $$;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -150,13 +269,51 @@ CREATE TABLE public.activation (
 
 CREATE TABLE public.capacity_hold (
     quote_id uuid NOT NULL,
-    slot_id integer NOT NULL,
+    slot_id integer,
     vehicle_id integer NOT NULL,
     starts_at timestamp with time zone NOT NULL,
     ends_at timestamp with time zone NOT NULL,
     expires_at timestamp with time zone NOT NULL,
     active boolean DEFAULT true NOT NULL
 );
+
+
+--
+-- Name: credit_movement; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.credit_movement (
+    id bigint NOT NULL,
+    user_id integer NOT NULL,
+    request_id uuid NOT NULL,
+    amount numeric(10,2) NOT NULL,
+    reason text NOT NULL,
+    payment_id integer,
+    refund_id bigint,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT credit_movement_amount_check CHECK ((amount <> (0)::numeric)),
+    CONSTRAINT credit_movement_check CHECK ((((reason = ANY (ARRAY['opening'::text, 'topup'::text])) AND (amount > (0)::numeric) AND (payment_id IS NULL) AND (refund_id IS NULL)) OR ((reason = 'payment'::text) AND (amount < (0)::numeric) AND (payment_id IS NOT NULL) AND (refund_id IS NULL)) OR ((reason = 'refund'::text) AND (amount > (0)::numeric) AND (payment_id IS NOT NULL) AND (refund_id IS NOT NULL)))),
+    CONSTRAINT credit_movement_reason_check CHECK ((reason = ANY (ARRAY['opening'::text, 'topup'::text, 'payment'::text, 'refund'::text])))
+);
+
+
+--
+-- Name: credit_movement_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.credit_movement_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: credit_movement_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.credit_movement_id_seq OWNED BY public.credit_movement.id;
 
 
 --
@@ -254,7 +411,12 @@ ALTER SEQUENCE public.outbox_id_seq OWNED BY public.outbox.id;
 CREATE TABLE public.parkovacie_miesto (
     id integer NOT NULL,
     oznacenie character varying(20) NOT NULL,
-    aktivne boolean DEFAULT true NOT NULL
+    aktivne boolean DEFAULT true NOT NULL,
+    floor integer DEFAULT 0 NOT NULL,
+    map_x integer DEFAULT 0 NOT NULL,
+    map_y integer DEFAULT 0 NOT NULL,
+    entry_distance integer DEFAULT 0 NOT NULL,
+    CONSTRAINT parkovacie_miesto_entry_distance_check CHECK ((entry_distance >= 0))
 );
 
 
@@ -304,7 +466,7 @@ CREATE TABLE public.platba (
     stav character varying(20) NOT NULL,
     metoda character varying(20) DEFAULT 'simulacia'::character varying NOT NULL,
     vytvorena timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT platba_metoda_check CHECK (((metoda)::text = 'simulacia'::text)),
+    CONSTRAINT platba_metoda_check CHECK (((metoda)::text = ANY ((ARRAY['simulacia'::character varying, 'kredit'::character varying])::text[]))),
     CONSTRAINT platba_stav_check CHECK (((stav)::text = ANY ((ARRAY['uspesna'::character varying, 'odmietnuta'::character varying])::text[]))),
     CONSTRAINT platba_suma_check CHECK ((suma > (0)::numeric))
 );
@@ -378,7 +540,7 @@ CREATE TABLE public.quote (
     id uuid NOT NULL,
     user_id integer NOT NULL,
     vehicle_id integer NOT NULL,
-    slot_id integer NOT NULL,
+    slot_id integer,
     tariff_id integer NOT NULL,
     version_id integer NOT NULL,
     starts_at timestamp with time zone NOT NULL,
@@ -453,7 +615,7 @@ CREATE TABLE public.rezervacia (
     quote_expires_at timestamp with time zone,
     entry_at timestamp with time zone,
     exit_at timestamp with time zone,
-    CONSTRAINT assigned_slot CHECK (((((stav)::text = 'zamietnuta'::text) AND (miesto_id IS NULL)) OR (((stav)::text <> 'zamietnuta'::text) AND (miesto_id IS NOT NULL)))),
+    CONSTRAINT assigned_slot CHECK (((((stav)::text = 'zamietnuta'::text) AND (miesto_id IS NULL)) OR ((stav)::text = ANY ((ARRAY['potvrdena'::character varying, 'zrusena'::character varying, 'prepadnuta'::character varying])::text[])) OR (((stav)::text = ANY ((ARRAY['prebieha'::character varying, 'ukoncena'::character varying])::text[])) AND (miesto_id IS NOT NULL)))),
     CONSTRAINT passage_consistency CHECK (((((stav)::text = 'prebieha'::text) AND (entry_at IS NOT NULL) AND (exit_at IS NULL)) OR (((stav)::text = 'ukoncena'::text) AND (entry_at IS NOT NULL) AND (exit_at >= entry_at)) OR (((stav)::text <> ALL ((ARRAY['prebieha'::character varying, 'ukoncena'::character varying])::text[])) AND (entry_at IS NULL) AND (exit_at IS NULL)))),
     CONSTRAINT price_formula CHECK ((((formula_version = 1) AND (cena = round((sadzba * ceil((EXTRACT(epoch FROM (koniec - zaciatok)) / (3600)::numeric))), 2))) OR ((formula_version = 2) AND (tariff_version_id IS NOT NULL) AND (coefficient IS NOT NULL) AND (occupancy IS NOT NULL) AND (quote_expires_at IS NOT NULL) AND (cena = round((((sadzba * coefficient) * EXTRACT(epoch FROM (koniec - zaciatok))) / (3600)::numeric), 2))))),
     CONSTRAINT reservation_states CHECK (((stav)::text = ANY ((ARRAY['potvrdena'::character varying, 'zamietnuta'::character varying, 'zrusena'::character varying, 'prebieha'::character varying, 'ukoncena'::character varying, 'prepadnuta'::character varying])::text[]))),
@@ -484,6 +646,38 @@ ALTER SEQUENCE public.rezervacia_id_seq OWNED BY public.rezervacia.id;
 
 
 --
+-- Name: scheduler_run; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.scheduler_run (
+    id bigint NOT NULL,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    holds_expired integer NOT NULL,
+    no_shows integer NOT NULL,
+    notifications integer NOT NULL
+);
+
+
+--
+-- Name: scheduler_run_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.scheduler_run_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: scheduler_run_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.scheduler_run_id_seq OWNED BY public.scheduler_run.id;
+
+
+--
 -- Name: schema_migration; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -502,6 +696,17 @@ CREATE TABLE public.sensor_event (
     slot_id integer NOT NULL,
     occupied boolean NOT NULL,
     observed_at timestamp with time zone NOT NULL
+);
+
+
+--
+-- Name: sensor_simulation; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sensor_simulation (
+    slot_id integer NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
+    occupied boolean DEFAULT false NOT NULL
 );
 
 
@@ -561,6 +766,7 @@ CREATE TABLE public.tariff_version (
     tarifa_id integer NOT NULL,
     rate numeric(10,2) NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    bands jsonb DEFAULT '[{"to": 30, "from": 0, "factor": 0.9}, {"to": 70, "from": 30, "factor": 1}, {"to": 90, "from": 70, "factor": 1.25}, {"to": 100, "from": 90, "factor": 1.5}]'::jsonb NOT NULL,
     CONSTRAINT tariff_version_rate_check CHECK ((rate > (0)::numeric))
 );
 
@@ -583,6 +789,16 @@ CREATE SEQUENCE public.tariff_version_id_seq
 --
 
 ALTER SEQUENCE public.tariff_version_id_seq OWNED BY public.tariff_version.id;
+
+
+--
+-- Name: task_event; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.task_event (
+    key text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
 
 
 --
@@ -615,6 +831,24 @@ CREATE SEQUENCE public.vozidlo_id_seq
 --
 
 ALTER SEQUENCE public.vozidlo_id_seq OWNED BY public.vozidlo.id;
+
+
+--
+-- Name: wallet; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.wallet (
+    user_id integer NOT NULL,
+    balance numeric(10,2) DEFAULT 0 NOT NULL,
+    CONSTRAINT wallet_balance_check CHECK ((balance >= (0)::numeric))
+);
+
+
+--
+-- Name: credit_movement id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.credit_movement ALTER COLUMN id SET DEFAULT nextval('public.credit_movement_id_seq'::regclass);
 
 
 --
@@ -664,6 +898,13 @@ ALTER TABLE ONLY public.refund ALTER COLUMN id SET DEFAULT nextval('public.refun
 --
 
 ALTER TABLE ONLY public.rezervacia ALTER COLUMN id SET DEFAULT nextval('public.rezervacia_id_seq'::regclass);
+
+
+--
+-- Name: scheduler_run id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduler_run ALTER COLUMN id SET DEFAULT nextval('public.scheduler_run_id_seq'::regclass);
 
 
 --
@@ -717,6 +958,22 @@ ALTER TABLE ONLY public.capacity_hold
 
 ALTER TABLE ONLY public.capacity_hold
     ADD CONSTRAINT capacity_hold_vehicle_id_tstzrange_excl EXCLUDE USING gist (vehicle_id WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE (active);
+
+
+--
+-- Name: credit_movement credit_movement_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.credit_movement
+    ADD CONSTRAINT credit_movement_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: credit_movement credit_movement_request_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.credit_movement
+    ADD CONSTRAINT credit_movement_request_id_key UNIQUE (request_id);
 
 
 --
@@ -856,6 +1113,14 @@ ALTER TABLE ONLY public.rezervacia
 
 
 --
+-- Name: scheduler_run scheduler_run_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduler_run
+    ADD CONSTRAINT scheduler_run_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: schema_migration schema_migration_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -869,6 +1134,14 @@ ALTER TABLE ONLY public.schema_migration
 
 ALTER TABLE ONLY public.sensor_event
     ADD CONSTRAINT sensor_event_pkey PRIMARY KEY (event_id);
+
+
+--
+-- Name: sensor_simulation sensor_simulation_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sensor_simulation
+    ADD CONSTRAINT sensor_simulation_pkey PRIMARY KEY (slot_id);
 
 
 --
@@ -912,6 +1185,14 @@ ALTER TABLE ONLY public.tariff_version
 
 
 --
+-- Name: task_event task_event_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.task_event
+    ADD CONSTRAINT task_event_pkey PRIMARY KEY (key);
+
+
+--
 -- Name: rezervacia vehicle_overlap; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -925,6 +1206,14 @@ ALTER TABLE ONLY public.rezervacia
 
 ALTER TABLE ONLY public.vozidlo
     ADD CONSTRAINT vozidlo_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: wallet wallet_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wallet
+    ADD CONSTRAINT wallet_pkey PRIMARY KEY (user_id);
 
 
 --
@@ -942,6 +1231,41 @@ CREATE UNIQUE INDEX evc_normalized ON public.vozidlo USING btree (upper(regexp_r
 
 
 --
+-- Name: one_credit_debit; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX one_credit_debit ON public.credit_movement USING btree (payment_id) WHERE (reason = 'payment'::text);
+
+
+--
+-- Name: one_credit_refund; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX one_credit_refund ON public.credit_movement USING btree (refund_id) WHERE (reason = 'refund'::text);
+
+
+--
+-- Name: credit_movement apply_credit; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER apply_credit AFTER INSERT ON public.credit_movement FOR EACH ROW EXECUTE FUNCTION public.apply_credit_movement();
+
+
+--
+-- Name: platba credit_payment_ledger; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE CONSTRAINT TRIGGER credit_payment_ledger AFTER INSERT ON public.platba DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.verify_credit_transaction();
+
+
+--
+-- Name: refund credit_refund_ledger; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE CONSTRAINT TRIGGER credit_refund_ledger AFTER INSERT OR UPDATE ON public.refund DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.verify_credit_transaction();
+
+
+--
 -- Name: capacity_hold cross_hold; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -953,6 +1277,13 @@ CREATE TRIGGER cross_hold BEFORE INSERT OR UPDATE ON public.capacity_hold FOR EA
 --
 
 CREATE TRIGGER cross_reservation BEFORE INSERT OR UPDATE ON public.rezervacia FOR EACH ROW EXECUTE FUNCTION public.cross_capacity_guard();
+
+
+--
+-- Name: credit_movement immutable_credit; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER immutable_credit BEFORE DELETE OR UPDATE ON public.credit_movement FOR EACH ROW EXECUTE FUNCTION public.chran_platbu();
 
 
 --
@@ -1033,6 +1364,27 @@ CREATE CONSTRAINT TRIGGER rezervacia_platba AFTER INSERT OR UPDATE ON public.rez
 
 
 --
+-- Name: parkovacie_miesto slot_capacity_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER slot_capacity_guard BEFORE DELETE OR UPDATE ON public.parkovacie_miesto FOR EACH ROW EXECUTE FUNCTION public.protect_capacity_configuration();
+
+
+--
+-- Name: tariff_version valid_tariff_bands; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER valid_tariff_bands BEFORE INSERT ON public.tariff_version FOR EACH ROW EXECUTE FUNCTION public.validate_tariff_bands();
+
+
+--
+-- Name: wallet wallet_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER wallet_guard BEFORE INSERT OR DELETE OR UPDATE ON public.wallet FOR EACH ROW EXECUTE FUNCTION public.protect_wallet();
+
+
+--
 -- Name: activation activation_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1062,6 +1414,30 @@ ALTER TABLE ONLY public.capacity_hold
 
 ALTER TABLE ONLY public.capacity_hold
     ADD CONSTRAINT capacity_hold_vehicle_id_fkey FOREIGN KEY (vehicle_id) REFERENCES public.vozidlo(id);
+
+
+--
+-- Name: credit_movement credit_movement_payment_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.credit_movement
+    ADD CONSTRAINT credit_movement_payment_id_fkey FOREIGN KEY (payment_id) REFERENCES public.platba(id);
+
+
+--
+-- Name: credit_movement credit_movement_refund_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.credit_movement
+    ADD CONSTRAINT credit_movement_refund_id_fkey FOREIGN KEY (refund_id) REFERENCES public.refund(id);
+
+
+--
+-- Name: credit_movement credit_movement_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.credit_movement
+    ADD CONSTRAINT credit_movement_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.pouzivatel(id);
 
 
 --
@@ -1201,6 +1577,14 @@ ALTER TABLE ONLY public.sensor_event
 
 
 --
+-- Name: sensor_simulation sensor_simulation_slot_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sensor_simulation
+    ADD CONSTRAINT sensor_simulation_slot_id_fkey FOREIGN KEY (slot_id) REFERENCES public.parkovacie_miesto(id);
+
+
+--
 -- Name: sensor_state sensor_state_event_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1233,13 +1617,23 @@ ALTER TABLE ONLY public.vozidlo
 
 
 --
+-- Name: wallet wallet_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wallet
+    ADD CONSTRAINT wallet_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.pouzivatel(id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict TtFx1I99VJuogauKmo40QaERRUtD4udy32zSVogjqyadtW5fK23Kbra7dpGLc4e
+\unrestrict dcVxkXqhqgVjyqkFGhn5cRWQW7IXOLuSTrQmV94iOx79bQOkuw8z0MZaKbPWmSU
+
 
 INSERT INTO public.schema_migration(version) VALUES ('001_w2.sql') ON CONFLICT DO NOTHING;
 INSERT INTO public.schema_migration(version) VALUES ('002_w3.sql') ON CONFLICT DO NOTHING;
 INSERT INTO public.schema_migration(version) VALUES ('003_integrity.sql') ON CONFLICT DO NOTHING;
 INSERT INTO public.schema_migration(version) VALUES ('004_exit_assessment.sql') ON CONFLICT DO NOTHING;
 INSERT INTO public.schema_migration(version) VALUES ('005_notification_channel.sql') ON CONFLICT DO NOTHING;
+INSERT INTO public.schema_migration(version) VALUES ('006_w3_completion.sql') ON CONFLICT DO NOTHING;

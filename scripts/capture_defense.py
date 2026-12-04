@@ -9,6 +9,8 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'evidence/defense/screenshots';OUT.mkdir(parents=True,exist_ok=True)
 password=os.environ.get('DEMO_PASSWORD')
 if not password: password=json.loads((ROOT/'.runtime/cloud_secrets.json').read_text(encoding='utf-8'))['DEMO_PASSWORD']
+admin_password=os.environ.get('ADMIN_PASSWORD')
+if not admin_password: admin_password=json.loads((ROOT/'.runtime/cloud_secrets.json').read_text(encoding='utf-8')).get('ADMIN_PASSWORD',password)
 meta={'at':datetime.now().astimezone().isoformat(),'url':BASE,'browser':'Edge / Playwright, HTTPS','reservations':{}}
 
 with sync_playwright() as p:
@@ -16,7 +18,7 @@ with sync_playwright() as p:
     def page(): return browser.new_context(viewport={'width':1500,'height':1000},timezone_id='Europe/Bratislava').new_page()
     def shot(pg,name): pg.screenshot(path=str(OUT/name),full_page=True)
     def login(pg,email):
-        pg.goto(BASE+'/login');pg.locator('[name=email]').fill(email);pg.locator('[name=heslo]').fill(password);pg.locator('button').click();pg.wait_for_url('**/profil')
+        pg.goto(BASE+'/login');pg.locator('[name=email]').fill(email);pg.locator('[name=heslo]').fill(admin_password if email=='admin@example.invalid' else password);pg.locator('button').click();pg.wait_for_url('**/profil')
     def post(pg,path,data):
         csrf=pg.locator('[name=csrf]').first.get_attribute('value')
         r=pg.request.post(BASE+path,form={'csrf':csrf,**data})

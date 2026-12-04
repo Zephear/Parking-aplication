@@ -2,5 +2,13 @@
   "change": "VERSION W3-defense-1 -> W3-defense-2; display original payment method in reservation detail",
   "started_at": "2026-12-04T16:04:17.220181+00:00",
   "before_commit": "c7a6d8527dd07ca2124c4e3ef759458023e3b2de",
-  "local_tests": "58 passed"
+  "local_tests": "58 passed",
+  "after_health": {
+    "commit": "6d52b9bade954a2e0369beb7a048d455c98ae13a",
+    "status": "ok",
+    "version": "W3-defense-2"
+  },
+  "verified_at": "2026-12-04T16:10:11.530079+00:00",
+  "elapsed_seconds": 354.309898,
+  "deployment_id": "46f78425-4a93-4658-a76a-67559b67a307"
 }

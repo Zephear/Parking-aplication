@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-04T15:26:34.145105+00:00",
-  "version": "PostgreSQL 17.8 on x86_64-windows, compiled by msvc-19.44.35222, 64-bit",
+  "at": "2026-12-04T16:08:01.424187+00:00",
+  "version": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
   "tables": {
     "activation": [
       [
@@ -48,6 +48,40 @@
       [
         "active",
         "boolean"
+      ]
+    ],
+    "credit_movement": [
+      [
+        "id",
+        "bigint"
+      ],
+      [
+        "user_id",
+        "integer"
+      ],
+      [
+        "request_id",
+        "uuid"
+      ],
+      [
+        "amount",
+        "numeric"
+      ],
+      [
+        "reason",
+        "text"
+      ],
+      [
+        "payment_id",
+        "integer"
+      ],
+      [
+        "refund_id",
+        "bigint"
+      ],
+      [
+        "created_at",
+        "timestamp with time zone"
       ]
     ],
     "debt": [
@@ -144,6 +178,22 @@
       [
         "aktivne",
         "boolean"
+      ],
+      [
+        "floor",
+        "integer"
+      ],
+      [
+        "map_x",
+        "integer"
+      ],
+      [
+        "map_y",
+        "integer"
+      ],
+      [
+        "entry_distance",
+        "integer"
       ]
     ],
     "passage_event": [
@@ -398,6 +448,28 @@
         "timestamp with time zone"
       ]
     ],
+    "scheduler_run": [
+      [
+        "id",
+        "bigint"
+      ],
+      [
+        "started_at",
+        "timestamp with time zone"
+      ],
+      [
+        "holds_expired",
+        "integer"
+      ],
+      [
+        "no_shows",
+        "integer"
+      ],
+      [
+        "notifications",
+        "integer"
+      ]
+    ],
     "schema_migration": [
       [
         "version",
@@ -424,6 +496,20 @@
       [
         "observed_at",
         "timestamp with time zone"
+      ]
+    ],
+    "sensor_simulation": [
+      [
+        "slot_id",
+        "integer"
+      ],
+      [
+        "enabled",
+        "boolean"
+      ],
+      [
+        "occupied",
+        "boolean"
       ]
     ],
     "sensor_state": [
@@ -482,6 +568,20 @@
       [
         "created_at",
         "timestamp with time zone"
+      ],
+      [
+        "bands",
+        "jsonb"
+      ]
+    ],
+    "task_event": [
+      [
+        "key",
+        "text"
+      ],
+      [
+        "created_at",
+        "timestamp with time zone"
       ]
     ],
     "vozidlo": [
@@ -501,6 +601,16 @@
         "aktivne",
         "boolean"
       ]
+    ],
+    "wallet": [
+      [
+        "user_id",
+        "integer"
+      ],
+      [
+        "balance",
+        "numeric"
+      ]
     ]
   },
   "foreign_keys": [
@@ -515,7 +625,7 @@
       "capacity_hold",
       "parkovacie_miesto",
       "capacity_hold_slot_id_fkey",
-      true,
+      false,
       false
     ],
     [
@@ -530,6 +640,27 @@
       "vozidlo",
       "capacity_hold_vehicle_id_fkey",
       true,
+      false
+    ],
+    [
+      "credit_movement",
+      "platba",
+      "credit_movement_payment_id_fkey",
+      false,
+      false
+    ],
+    [
+      "credit_movement",
+      "pouzivatel",
+      "credit_movement_user_id_fkey",
+      true,
+      false
+    ],
+    [
+      "credit_movement",
+      "refund",
+      "credit_movement_refund_id_fkey",
+      false,
       false
     ],
     [
@@ -578,7 +709,7 @@
       "quote",
       "parkovacie_miesto",
       "quote_slot_id_fkey",
-      true,
+      false,
       false
     ],
     [
@@ -652,6 +783,13 @@
       false
     ],
     [
+      "sensor_simulation",
+      "parkovacie_miesto",
+      "sensor_simulation_slot_id_fkey",
+      true,
+      true
+    ],
+    [
       "sensor_state",
       "parkovacie_miesto",
       "sensor_state_slot_id_fkey",
@@ -678,10 +816,17 @@
       "vozidlo_pouzivatel_id_fkey",
       true,
       false
+    ],
+    [
+      "wallet",
+      "pouzivatel",
+      "wallet_user_id_fkey",
+      true,
+      true
     ]
   ],
   "snapshot": {
-    "reservations": 6,
-    "financial_digest": "e08293fbd55c9948b2dca8e6ece79b559ccc115ffe5bf08983de4b4aeb9e5077"
+    "reservations": 5,
+    "financial_digest": "a7ef5b52f91cd7f57c0033aa6429496acbc0cf7bf340d3a285542f38990d3078"
   }
 }

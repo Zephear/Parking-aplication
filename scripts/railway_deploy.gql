@@ -1,0 +1,3 @@
+mutation DeployVVDPark($serviceId: String!, $environmentId: String!, $commitSha: String!) {
+  serviceInstanceDeploy(serviceId: $serviceId, environmentId: $environmentId, commitSha: $commitSha)
+}

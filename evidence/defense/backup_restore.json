@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-04T16:10:10.210145+00:00",
+  "target_database": "vvdpark_restore_test",
+  "source": {
+    "counts": {
+      "rezervacia": 5,
+      "platba": 5,
+      "refund": 2,
+      "credit_movement": 3,
+      "wallet": 1,
+      "tariff_version": 2
+    },
+    "sha256": "f54c985e8b5a2cb9db8d4290dc292a256f77925e922062634b57888cfff27ade"
+  },
+  "restored": {
+    "counts": {
+      "rezervacia": 5,
+      "platba": 5,
+      "refund": 2,
+      "credit_movement": 3,
+      "wallet": 1,
+      "tariff_version": 2
+    },
+    "sha256": "f54c985e8b5a2cb9db8d4290dc292a256f77925e922062634b57888cfff27ade"
+  },
+  "result": "PASSED",
+  "backup_bytes": 84625
+}

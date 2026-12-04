@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-04T16:11:43.337671+00:00",
+  "financial_state": {
+    "counts": {
+      "rezervacia": 5,
+      "platba": 5,
+      "refund": 2,
+      "credit_movement": 3,
+      "wallet": 1,
+      "tariff_version": 2
+    },
+    "sha256": "f54c985e8b5a2cb9db8d4290dc292a256f77925e922062634b57888cfff27ade"
+  },
+  "matches_before": true,
+  "existing_signed_session": "PASSED after PostgreSQL and application restart"
+}
