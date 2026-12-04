@@ -1,0 +1,8 @@
+{
+  "tables": 18,
+  "foreign_keys": 25,
+  "snapshot": {
+    "reservations": 4,
+    "financial_digest": "0dbe5220f933ed83398ddaf7e4fcddd59ec24478293105cefad5a456b6ca4bc3"
+  }
+}

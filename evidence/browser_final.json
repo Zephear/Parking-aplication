@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-04T16:23:38.850010+01:00",
+  "browser": "Edge/Playwright",
+  "url": "http://127.0.0.1:5001",
+  "success_reservation": 3,
+  "declined_reservation": 6,
+  "cancelled_reservation": 1,
+  "passage_reservation": 4,
+  "full_capacity": "one confirmed plus one live hold",
+  "screenshots": 16,
+  "refund_status": "success",
+  "application_restart": "PASS: fresh login and existing reservation IDs after WSGI restart"
+}

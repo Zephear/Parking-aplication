@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Europe/Bratislava",
+  "baseline_commit": "828c5afbf13cff6cf7c667151f4df2b9f25e5980",
+  "tested_commit": "54c2a29d5eeb8164a203e623b8388b5b9476216d",
+  "source_digest": "be7102f424e1e2f44457fcb73cd87a8d601248d1524b0c09542a92cad2904d76",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "packages": {
+    "Flask": "3.0.3",
+    "psycopg2-binary": "2.9.9",
+    "tzdata": "2025.2",
+    "waitress": "3.0.2",
+    "playwright": "1.65.3"
+  },
+  "postgresql": "17.8",
+  "command": "python -m unittest discover -s tests -v",
+  "test_database": "parking_w3_test (separate from parking_w3)",
+  "exit_code": 0
+}
