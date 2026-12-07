@@ -1,35 +1,4 @@
 <!doctype html>
-<html lang="sk">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parkovací systém – prototyp</title>
-<style>
-  body{font-family:Arial,Helvetica,sans-serif;background:#f4f5f9;margin:0;color:#222}
-  header{background:#4a3c8c;color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
-  header a{color:#fff;margin-left:18px;text-decoration:none}
-  main{max-width:640px;margin:28px auto;background:#fff;padding:24px 28px;border-radius:8px;box-shadow:0 1px 4px #0002}
-  main.wide{max-width:900px}
-  h1{margin-top:0;font-size:22px}
-  label{display:block;margin-top:14px;font-weight:bold;font-size:14px}
-  input,select{width:100%;box-sizing:border-box;padding:9px;margin-top:5px;border:1px solid #bbb;border-radius:4px;font-size:15px}
-  .reject{background:#93343f} a{color:#4a3c8c}
-  button{margin-top:20px;background:#4a3c8c;color:#fff;border:0;padding:11px 22px;border-radius:4px;font-size:15px;cursor:pointer}
-  .msg{padding:10px 12px;border-radius:4px;margin-bottom:12px;font-size:14px}
-  .ok{background:#dff3e0;border:1px solid #8fcf93}
-  .err{background:#fde3e3;border:1px solid #e59a9a}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}
-  th{background:#eceaf6}
-  .db{font-size:13px;padding:8px 12px;border-radius:4px;margin-top:22px}
-  .db.up{background:#dff3e0}.db.down{background:#fde3e3}
-  small{color:#666}
-</style>
-</head>
-<body>
-<header>
-  <strong>Parkovací systém – prototyp</strong>
-  <nav><a href="/obsadenost">Obsadenosť</a>{% if g.user %}<a href="/profil">Profil</a><a href="/rezervacia">Rezervácia</a><a href="/kredit">Kredit</a><a href="/historia">História</a><a href="/upozornenia">Upozornenia</a>{% if g.user.rola=='admin' %}<a href="/admin">Správa</a>{% endif %}<form style="display:inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{session.csrf}}"><button style="margin:0">Odhlásiť</button></form>{% else %}<a href="/login">Prihlásenie</a><a href="/">Registrácia</a>{% endif %}</nav>
-</header>
-{% block content %}{% endblock %}
-</body>
-</html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102e35"><title>VVDPark · Parkovanie</title><link rel="stylesheet" href="{{url_for('static',filename='app.css')}}?v=4"><script defer src="{{url_for('static',filename='app.js')}}?v=4"></script></head>
+<body><a class="skip-link" href="#content">Preskočiť na obsah</a><header class="app-header"><div class="header-top"><a class="brand" href="/obsadenost"><span class="brand-mark">P<span>·</span></span><span>VVD<span class="brand-light">Park</span><small>Váš priestor v meste</small></span></a><span class="demo-tag">● &nbsp; Školská demo verzia</span>{% if g.user %}<div class="account"><span class="avatar">{{g.user.meno[:1]|upper}}</span><span>{{g.user.meno}}<small>{{'Správca' if g.user.rola=='admin' else 'Môj účet'}}</small></span></div>{% endif %}</div>
+<nav class="main-nav" aria-label="Hlavná navigácia">{% set current=request.path %}{% set items=[('/obsadenost','Obsadenosť'),('/rezervacia','Rezervovať'),('/historia','Moje rezervácie'),('/kredit','Kredit'),('/upozornenia','Upozornenia'),('/profil','Profil')] if g.user else [('/obsadenost','Obsadenosť'),('/login','Prihlásenie'),('/','Registrácia')] %}{% for path,label in items %}<a href="{{path}}" {% if current==path or (path=='/rezervacia' and current.startswith('/rezervacia/')) %}class="active" aria-current="page"{% endif %}>{{label}}</a>{% endfor %}{% if g.user and g.user.rola=='admin' %}<a href="/admin" {% if current.startswith('/admin') %}class="active" aria-current="page"{% endif %}>Správa</a>{% endif %}{% if g.user %}<form class="logout-form" method="post" action="/logout"><input type="hidden" name="csrf" value="{{session.csrf}}"><button class="nav-logout">Odhlásiť ↗</button></form>{% endif %}</nav></header><div id="content" tabindex="-1">{% block content %}{% endblock %}</div><footer class="app-footer"><strong>VVDPark</strong><span>Demonštračné parkovanie · Europe/Bratislava</span><span>Platby a zariadenia sú simulované.</span></footer></body></html>

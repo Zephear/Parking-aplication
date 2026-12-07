@@ -146,7 +146,9 @@ class W3Tests(unittest.TestCase):
   self.assertEqual(self.sql('SELECT threshold FROM notification_setting',one=True)['threshold'],80)
  def test_TC_10_P_history(self):
   self.pay(self.q()); self.pay(self.q(2),2)
-  r=self.client().get('/historia?min=4&max=5&sort=price&from='+self.start.date().isoformat()+'&to='+self.start.date().isoformat())
+  # UI date filters use Bratislava calendar dates, not the UTC fixture date.
+  day=self.start.astimezone(ZONE).date().isoformat()
+  r=self.client().get('/historia?min=4&max=5&sort=price&from='+day+'&to='+day)
   self.assertEqual(r.status_code,200); self.assertIn('TEST001',r.text); self.assertNotIn('TEST002',r.text)
  def test_TC_10_N_filters(self): self.assertEqual(self.client().get('/historia?min=100&max=10').status_code,400)
  def test_TC_11_P_entry(self):
@@ -478,5 +480,29 @@ class W3Tests(unittest.TestCase):
   path=re.search(rb'href="(/aktivacia/[^"]+)"',page.data).group(1).decode()
   self.assertEqual(self.post(fresh,path).status_code,302)
   self.assertTrue(self.sql("SELECT aktivny FROM pouzivatel WHERE email='expired@example.invalid'",one=True)['aktivny'])
+
+ def test_occupancy_fragment_refresh_never_replaces_forms(self):
+  c=self.client(None)
+  page=c.get('/obsadenost')
+  self.assertEqual(page.status_code,200)
+  self.assertNotIn(b'http-equiv="refresh"',page.data)
+  fragment=c.get('/obsadenost/stav')
+  self.assertEqual(fragment.status_code,200)
+  self.assertEqual(fragment.headers['Cache-Control'],'no-store')
+  self.assertNotIn(b'<form',fragment.data)
+  self.assertNotIn(b'<script',fragment.data)
+  self.assertIn(b'TEST-A01',fragment.data)
+  self.sql("UPDATE sensor_state SET observed_at=now()-interval '61 seconds'")
+  self.assertIn('neoverené'.encode(),c.get('/obsadenost/stav').data)
+
+ def test_booking_invalid_interval_retains_entered_values(self):
+  c=self.client()
+  start=self.start.strftime('%Y-%m-%dT%H:%M');end=(self.start-timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M')
+  response=self.post(c,'/rezervacia',vozidlo='1',tarifa='1',teraz='0',zaciatok=start,koniec=end)
+  self.assertEqual(response.status_code,200)
+  self.assertIn(('value="'+start+'"').encode(),response.data)
+  self.assertIn(('value="'+end+'"').encode(),response.data)
+  self.assertNotIn(b'http-equiv="refresh"',response.data)
+  self.assertIn(b'data-posted="1"',response.data)
 
 if __name__=='__main__': unittest.main(verbosity=2)

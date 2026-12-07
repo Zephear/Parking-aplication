@@ -40,6 +40,15 @@ def install(app,db):
             reserved=cur.fetchone()['n']
         return render_template('occupancy.html',rows=rows,pct=pct,reserved=reserved,future_free=future_free)
 
+    @app.get('/obsadenost/stav')
+    def occupancy_status():
+        # Refresh only the read-only panel; never replace the surrounding form.
+        with db() as conn,conn.cursor(cursor_factory=RealDictCursor) as cur:
+            rows,pct=physical(cur)
+            cur.execute("SELECT count(*) AS n FROM rezervacia WHERE stav IN ('potvrdena','prebieha') AND zaciatok<=now() AND koniec>now()")
+            reserved=cur.fetchone()['n']
+        return app.response_class(render_template('occupancy_live.html',rows=rows,pct=pct,reserved=reserved),headers={'Cache-Control':'no-store'})
+
     @app.route('/upozornenia',methods=['GET','POST'])
     @login_required
     def notifications():
