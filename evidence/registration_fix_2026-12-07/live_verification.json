@@ -1,0 +1,92 @@
+{
+  "checked_at": "2026-12-07T20:37:55.104452+01:00",
+  "health": {
+    "commit": "c2a47bb85fe3581d742d1583cbd952f4c8723b8d",
+    "status": "ok",
+    "version": "W3-defense-3"
+  },
+  "checks": [
+    {
+      "check": "Existing account recovery offered only after correct password",
+      "result": "PASS"
+    },
+    {
+      "check": "Previously reported account can now log in through public HTTPS",
+      "result": "PASS"
+    },
+    {
+      "check": "Simple demonstration account login",
+      "result": "PASS"
+    },
+    {
+      "check": "Demonstration user cannot access admin",
+      "result": "PASS"
+    },
+    {
+      "check": "Authenticated page available /kredit",
+      "result": "PASS"
+    },
+    {
+      "check": "Authenticated page available /historia",
+      "result": "PASS"
+    },
+    {
+      "check": "Authenticated page available /upozornenia",
+      "result": "PASS"
+    },
+    {
+      "check": "Authenticated page available /rezervacia",
+      "result": "PASS"
+    },
+    {
+      "check": "Authenticated page available /obsadenost",
+      "result": "PASS"
+    },
+    {
+      "check": "New registration redirects to login with activation instructions",
+      "result": "PASS"
+    },
+    {
+      "check": "Registration really persisted inactive account, vehicle and activation in Railway PostgreSQL",
+      "result": "PASS"
+    },
+    {
+      "check": "Unrelated browser cannot read activation email",
+      "result": "PASS"
+    },
+    {
+      "check": "Inactive account cannot enter profile",
+      "result": "PASS"
+    },
+    {
+      "check": "Newly activated account can log in",
+      "result": "PASS"
+    },
+    {
+      "check": "Activation replay rejected",
+      "result": "PASS"
+    },
+    {
+      "check": "Duplicate registration rejected",
+      "result": "PASS"
+    },
+    {
+      "check": "Server rejects invalid registration fields",
+      "result": "PASS"
+    },
+    {
+      "check": "Published W3-defense-3 health",
+      "result": "PASS"
+    },
+    {
+      "check": "Previously reported account activated in Railway DB",
+      "result": "PASS"
+    },
+    {
+      "check": "Demo account remains active regular user",
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS",
+  "scope": "Live Edge/Playwright HTTPS UI and direct read-only Railway PostgreSQL assertions; synthetic new users only; no passwords/tokens/DSNs exported; no claim that all parking UC variants were rerun"
+}
