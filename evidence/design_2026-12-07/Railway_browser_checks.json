@@ -1,0 +1,114 @@
+{
+  "scope": "Railway",
+  "checked_at": "2026-12-07T22:15:53.919045+01:00",
+  "health": {
+    "commit": "0f8c0e74bbf6e5d68263c1dd9242e951072299bf",
+    "status": "ok",
+    "version": "W3-defense-4"
+  },
+  "checks": [
+    {
+      "check": "Current navigation tab and CSS loaded",
+      "result": "PASS"
+    },
+    {
+      "check": "Booking times survive more than two former5-second reload periods",
+      "result": "PASS"
+    },
+    {
+      "check": "Time summary reflects manual selection",
+      "result": "PASS"
+    },
+    {
+      "check": "Booking draft survives navigation between tabs",
+      "result": "PASS"
+    },
+    {
+      "check": "Booking draft survives manual reload",
+      "result": "PASS"
+    },
+    {
+      "check": "Quick duration button computes departure",
+      "result": "PASS"
+    },
+    {
+      "check": "Immediate mode disables planned arrival without erasing it",
+      "result": "PASS"
+    },
+    {
+      "check": "Planned mode restores editable arrival",
+      "result": "PASS"
+    },
+    {
+      "check": "Server error retains exact entered times",
+      "result": "PASS"
+    },
+    {
+      "check": "Live occupancy refresh preserves future form values and focus",
+      "result": "PASS"
+    },
+    {
+      "check": "Background physical status really refreshed",
+      "result": "PASS"
+    },
+    {
+      "check": "Expanded sensor details survive status refresh",
+      "result": "PASS"
+    },
+    {
+      "check": "Network failure is labelled without losing form input",
+      "result": "PASS"
+    },
+    {
+      "check": "Live panel recovers after transient network failure",
+      "result": "PASS"
+    },
+    {
+      "check": "Selected future interval transfers into booking without draft overwrite",
+      "result": "PASS"
+    },
+    {
+      "check": "Mobile viewport no page overflow /rezervacia",
+      "result": "PASS"
+    },
+    {
+      "check": "Mobile viewport no page overflow /obsadenost",
+      "result": "PASS"
+    },
+    {
+      "check": "Mobile viewport no page overflow /profil",
+      "result": "PASS"
+    },
+    {
+      "check": "Mobile viewport no page overflow /kredit",
+      "result": "PASS"
+    },
+    {
+      "check": "Mobile viewport no page overflow /historia",
+      "result": "PASS"
+    },
+    {
+      "check": "Mobile viewport no page overflow /upozornenia",
+      "result": "PASS"
+    },
+    {
+      "check": "Mobile viewport no page overflow /login",
+      "result": "PASS"
+    },
+    {
+      "check": "Mobile viewport no page overflow /",
+      "result": "PASS"
+    },
+    {
+      "check": "No JavaScript errors",
+      "result": "PASS"
+    },
+    {
+      "check": "No page-level refresh directives",
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS",
+  "javascript_errors": [],
+  "method": "Real Edge/Playwright desktop1440 and mobile390; two11.2-second waits verifying document identity, input values and focus; no payment or production sensor mutation"
+}

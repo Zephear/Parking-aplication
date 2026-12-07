@@ -16,3 +16,9 @@ Final local PostgreSQL regression run: **63/63 passed in50.680 seconds**, no ski
 Browser checks use real Edge/Playwright at1440px and390px, two separate11.2-second waits, document identity and exact input/focus assertions, navigation/reload draft restoration, time shortcuts, immediate mode, invalid interval, future-to-booking transfer, simulated network failure/recovery, and eight mobile pages. Results and original desktop/mobile screenshots are in the same evidence directory, separately labelled LOCAL or Railway. Public verification is recorded only after the actual deployment.
 
 This changes the current app interface; the PDF evidence ZIP dated06.12 remains historical and does not contain this newer design. Existing external-system simulations and previously documented incomplete requirements are not resolved by a visual redesign.
+
+## Published verification
+
+Railway deployment `de157ee6-9df5-4022-9356-9d1ba5a025af`: SUCCESS. `/healthz` returned W3-defense-4, application commit `0f8c0e74bbf6e5d68263c1dd9242e951072299bf`. Live verification completed07.12.2026 at22:15:53 Europe/Bratislava: **25/25 browser checks passed**, zero JavaScript errors. The same25 checks also passed locally after restarting the local server with the final templates. The two11.2-second waits were actually performed on the public website; exact input values, focused control and document identity survived.
+
+Original screenshots: `Railway_booking_desktop.png`, `Railway_booking_mobile.png`, `Railway_occupancy_desktop.png`, `Railway_occupancy_mobile.png`; full machine-readable checks: `Railway_browser_checks.json`. Synthetic demo account only; no passwords or tokens appear in these screenshots. Browser verification submitted only an invalid booking interval, with no payment/credit/sensor mutation. New GitHub CI completion is not claimed by this report; the executed full regression result is the local63-test run.
