@@ -66,12 +66,41 @@ def install(app, db):
                     assign_for_user(cur,u['id'])
                     session.clear(); session['uid']=u['id']; session['csrf']=secrets.token_urlsafe(32)
                     return redirect(url_for('profile'))
+                elif u and not u['aktivny'] and check_password_hash(u['heslo_hash'],request.form.get('heslo','')):
+                    session['pending_activation_uid']=u['id']
+                    error='Účet ešte nie je aktivovaný. Otvorte simulovaný aktivačný e-mail nižšie a potvrďte aktiváciu.'
                 else:
                     if u:
                         failures=(0 if u['locked_until'] and u['locked_until']<=now else u['failures'])+1
                         cur.execute('UPDATE pouzivatel SET failures=%s,locked_until=%s WHERE id=%s',(failures,now+timedelta(minutes=15) if failures>=5 else None,u['id']))
                     error='Neplatné prihlasovacie údaje alebo neaktívny účet.'
         return render_template('login.html',error=error)
+
+    @app.route('/registracia/aktivacia',methods=['GET','POST'])
+    def registration_activation():
+        # A signed registration session or a correct password identifies this
+        # account. Never expose the shared administrative outbox to visitors.
+        uid=session.get('pending_activation_uid')
+        if not uid: abort(403)
+        with db() as conn,conn.cursor() as cur:
+            cur.execute('SELECT aktivny FROM pouzivatel WHERE id=%s FOR UPDATE',(uid,))
+            user=cur.fetchone()
+            if not user: abort(404)
+            if user[0]:
+                session.pop('pending_activation_uid',None)
+                return redirect(url_for('login'))
+            cur.execute("SELECT body FROM outbox WHERE user_id=%s AND kind='activation' ORDER BY id DESC LIMIT 1",(uid,))
+            mail=cur.fetchone(); path=mail[0].split(': ',1)[1] if mail else None
+            valid=False
+            if path and path.startswith('/aktivacia/'):
+                digest=hashlib.sha256(path.rsplit('/',1)[1].encode()).hexdigest()
+                cur.execute('SELECT 1 FROM activation WHERE token_hash=%s AND user_id=%s AND used_at IS NULL AND expires_at>now()',(digest,uid))
+                valid=bool(cur.fetchone())
+            if request.method=='POST' and not valid:
+                issue_activation(cur,uid)
+                cur.execute("SELECT body FROM outbox WHERE user_id=%s AND kind='activation' ORDER BY id DESC LIMIT 1",(uid,))
+                path=cur.fetchone()[0].split(': ',1)[1];valid=True
+        return render_template('registration_activation.html',activation_path=path if valid else None)
 
     @app.post('/logout')
     def logout():
@@ -86,6 +115,7 @@ def install(app, db):
             row=cur.fetchone()
             if not row: abort(400)
             cur.execute('UPDATE pouzivatel SET aktivny=true WHERE id=%s',(row[0],))
+        if session.get('pending_activation_uid')==row[0]: session.pop('pending_activation_uid',None)
         return redirect(url_for('login'))
 
     @app.route('/profil',methods=['GET','POST'])

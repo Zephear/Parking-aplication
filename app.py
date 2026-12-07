@@ -82,7 +82,8 @@ def registracia():
                     uid = cur.fetchone()[0]
                     cur.execute("INSERT INTO vozidlo (pouzivatel_id, evc) VALUES (%s,%s)", (uid, evc))
                     issue_activation(cur, uid)
-                flash(f"Registrácia úspešná. Používateľ „{meno}“ bol uložený do databázy (ID {uid}).", "ok")
+                session['pending_activation_uid'] = uid
+                flash('Účet bol vytvorený. Pred prihlásením potvrďte aktiváciu cez simulovaný e-mail nižšie.', 'ok')
                 return redirect(url_for("login"))
             except psycopg2.errors.UniqueViolation:
                 chyby.append("Používateľ s týmto e-mailom už existuje.")

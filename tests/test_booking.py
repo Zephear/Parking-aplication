@@ -451,4 +451,32 @@ class W3Tests(unittest.TestCase):
   with db() as c,c.cursor(cursor_factory=RealDictCursor) as cur: tick(cur)
   self.assertEqual(self.sql("SELECT count(*) n FROM outbox WHERE kind='sensor_fault'",one=True)['n'],2)
 
+ def test_registration_self_activation_session_and_isolation(self):
+  c=self.client(None)
+  self.assertEqual(self.post(c,'/',meno='TEST activation',email='activation@example.invalid',telefon='TEST',heslo='test-password-123',evc='ACT001').status_code,302)
+  self.assertIn(b'/registracia/aktivacia',c.get('/login').data)
+  self.assertEqual(self.client(None).get('/registracia/aktivacia').status_code,403)
+  page=c.get('/registracia/aktivacia');self.assertEqual(page.status_code,200)
+  path=re.search(rb'href="(/aktivacia/[^"]+)"',page.data).group(1).decode()
+  self.assertEqual(self.post(c,'/login',email='activation@example.invalid',heslo='test-password-123').status_code,200)
+  self.assertEqual(self.post(c,path).status_code,302)
+  self.assertEqual(self.post(c,path).status_code,400)
+  self.assertEqual(self.post(c,'/login',email='activation@example.invalid',heslo='test-password-123').status_code,302)
+  self.assertEqual(c.get('/profil').status_code,200)
+
+ def test_activation_recovery_requires_password_and_renews_expired_link(self):
+  c=self.client(None)
+  self.post(c,'/',meno='TEST expired',email='expired@example.invalid',telefon='TEST',heslo='test-password-123',evc='ACT002')
+  self.sql("UPDATE activation SET expires_at=now()-interval '1 second'")
+  fresh=self.client(None)
+  self.post(fresh,'/login',email='expired@example.invalid',heslo='wrong')
+  self.assertEqual(fresh.get('/registracia/aktivacia').status_code,403)
+  self.post(fresh,'/login',email='expired@example.invalid',heslo='test-password-123')
+  self.assertNotIn(b'href="/aktivacia/',fresh.get('/registracia/aktivacia').data)
+  self.assertEqual(fresh.post('/registracia/aktivacia').status_code,400)
+  page=self.post(fresh,'/registracia/aktivacia')
+  path=re.search(rb'href="(/aktivacia/[^"]+)"',page.data).group(1).decode()
+  self.assertEqual(self.post(fresh,path).status_code,302)
+  self.assertTrue(self.sql("SELECT aktivny FROM pouzivatel WHERE email='expired@example.invalid'",one=True)['aktivny'])
+
 if __name__=='__main__': unittest.main(verbosity=2)
